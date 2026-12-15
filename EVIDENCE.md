@@ -39,3 +39,14 @@ rejection reason, cent-precise amounts with $0.01 minimum, exactly-once per
 mandate id checked before bid evaluation, verifyChain() recomputes every
 receipt hash and prev-link. Rerun: 38/38 pass; `node test.mjs` still PASS.
 Verify: `node trap-pack.mjs`.
+
+## Own bridge speaks nsdeploy-actions-v1 (16 Dec 2026)
+Gap found on review: our bridge answered a made-up {id,action,args} dialect,
+while PeerClient and the open peers speak nsdeploy-actions-v1 (ready ->
+connect with MessageChannel -> catalog/execute). No peer could call Mandate
+Desk or Mandate Store back, which blocked adoption. Fix: serve-bridge.js
+implements the server side (catalog hides execute, caller-origin check,
+irreversible actions refused inside an iframe and only run in a top-level
+confirmation window on this origin — the rule MetroPass applies to us);
+site-actions.js converted to the template action format and no longer accepts
+a ceiling argument at all. Verify: `node bridge-test.mjs` — 7 pass, 0 fail.

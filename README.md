@@ -28,6 +28,7 @@ Full record: [EVIDENCE.md](EVIDENCE.md).
 ```
 node trap-pack.mjs   # 38 adversarial bids, blind failures published in EVIDENCE.md
 node test.mjs        # award / duplicate / kill
+node bridge-test.mjs # own bridge speaks nsdeploy-actions-v1, irreversible refused in iframe
 ```
 
 ## Use it in your site
