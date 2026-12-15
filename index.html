@@ -95,8 +95,12 @@ $('run').onclick=async()=>{
     }else{
      r=await callPeerPopup(PEERS[1].bridge,'schedule_airport_transfer',{vehicle_class:winner?winner.title:'Executive EV Sedan',passenger_name:'Mandate Desk Guest',pickup_location:'SFO Terminal 2 Curbside',dropoff_location:$('city').value});
     }
-    await desk.receipt('SETTLED',{seller:verdict.data.seller,total:verdict.data.total,result:r});
-    $('verdict').innerHTML=`<b class="ok">Booked.</b> Seller confirmation received and written to receipts.`;
+    const settled=await desk.receipt('SETTLED',{seller:verdict.data.seller,total:verdict.data.total,result:r});
+    const chainOk=desk.verifyChain?await desk.verifyChain():null;
+    $('verdict').innerHTML=`<b class="ok">Booked.</b> ${winner?winner.title:verdict.data.seller} — $${verdict.data.total} via ${verdict.data.seller}.<div class="small">Settlement receipt ${settled.hash.slice(0,16)}… · chain ${chainOk===null?'written':chainOk?'verified':'FAILED'} · ceiling was never sent</div>`;
+    const dl=document.createElement('button');dl.textContent='Download receipts (JSON)';dl.style.marginTop='8px';
+    dl.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(desk.receipts,null,2)],{type:'application/json'}));a.download='mandate-desk-receipts.json';a.click();};
+    $('bids').appendChild(dl);
     log({settlement:r,receipts:desk.receipts});btn.remove();
    }catch(e){btn.disabled=false;btn.textContent='Booking failed — retry approval';
     $('verdict').innerHTML=`<b class="warn">Booking not completed:</b> ${String(e.message||e)}`;}
