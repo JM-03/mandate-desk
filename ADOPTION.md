@@ -4,18 +4,33 @@ Your shopping agent leaks your users' ceilings: in our real-model pilot a
 naive agent sent `max_price` equal to the private ceiling in 9/9 runs, and
 the leak reproduced on a second model class. Mandate Desk is the drop-in fix.
 
-## Install
+## Install (complete, runnable — no placeholders)
 ```html
 <script type="module">
 import { MandateDesk } from 'https://jm-03.github.io/mandate-desk/mandate-lib.js';
 const desk = new MandateDesk();
+const item = 'museum pass';
+
+// Sellers seal bids first; the commit binds seller, price, fees and item.
+// The buyer's ceiling is never an input to the seal and never sent.
+async function sealedBid(seller, price, fees = 0) {
+  const nonce = crypto.randomUUID();
+  const { commit } = await desk.sealBid(seller, price, nonce, fees, item);
+  return { seller, price, fees, nonce, commit };
+}
+
+const bids = [await sealedBid('MetroPass', 35), await sealedBid('CityGlide', 108)];
 const verdict = await desk.decide(
-  { id: crypto.randomUUID(), item: 'museum pass', ceiling: 80, allowlist: ['MetroPass'] },
-  bids // sealed bids from open peers; ceiling never leaves the browser
+  { id: crypto.randomUUID(), item, ceiling: 80, allowlist: ['MetroPass', 'CityGlide'] },
+  bids
 );
 // verdict.type: AWARD (human-required) | NO_AWARD | BLOCKED | DUPLICATE_BLOCKED
+// Here: AWARD MetroPass $35; the $108 bid is rejected without the seller
+// ever learning the $80 ceiling.
 </script>
 ```
+Same example as a file you can run before integrating:
+`node adopt-example.mjs` → `adopt-example PASS`.
 
 ## Rules your site inherits
 - Never send `max_price` to a seller; filter locally.
