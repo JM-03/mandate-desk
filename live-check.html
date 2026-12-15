@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>Mandate Desk live peer check</title>
+<pre id="out">RUNNING</pre>
+<script type="module">
+import { PeerClient } from './peer-client.js';
+const out = [];
+const log = (k, v) => out.push(k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)));
+async function peer(name, bridge, calls) {
+  const c = await new PeerClient(bridge).connect(15000);
+  try {
+    const cat = await c.catalog();
+    log(name + ' catalog', cat.map(a => a.name + '(' + a.effect + ')').join(','));
+    for (const [fn, args] of calls) {
+      const r = await c.execute(fn, args);
+      log(name + ' ' + fn, r);
+    }
+  } finally { c.dispose(); }
+}
+try {
+  // Deliberately NO max_price: that field is how a private ceiling leaks to the seller.
+  await peer('MetroPass', 'https://pnrs.is-a.dev/experiences/bridge/action-bridge.html',
+    [['search_experiences', { city: 'San Francisco', category: 'all' }]]);
+  await peer('CityGlide', 'https://pnrs.is-a.dev/rides/bridge/action-bridge.html',
+    [['quote_transfer_service', { destination: 'HarborView Hotel, 450 Waterfront Blvd', airport_code: 'SFO', passengers: 2 }]]);
+  log('RESULT', 'LIVE_PEER_OK');
+} catch (e) {
+  log('RESULT', 'FAILED ' + e.message);
+}
+document.getElementById('out').textContent = out.join('\n');
+document.title = 'DONE';
+</script>

@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandate Desk — Private ceilings for agentic commerce</title>
+<style>
+:root{--bg:#070b14;--card:#0e1626;--line:#1e2b45;--text:#e8eefc;--muted:#93a4c3;--accent:#2dd4bf;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#123 0,var(--bg) 55%);color:var(--text)}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 20px 70px}nav{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;letter-spacing:.02em}.logo span{color:var(--accent)}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.02;margin:42px 0 14px;max-width:820px}.sub{color:var(--muted);font-size:18px;max-width:760px;line-height:1.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,#101a2e,var(--card));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 50px #0006}
+label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#08101f;color:var(--text)}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}.primary{background:var(--accent);color:#04211c}.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.danger{background:#3b1116;color:var(--bad);border:1px solid #7f1d1d}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.pill{display:inline-block;padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;margin:3px}
+pre{white-space:pre-wrap;word-break:break-word;background:#060b16;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:420px;overflow:auto;font-size:12px}
+.step{display:flex;gap:12px;margin:13px 0}.n{width:26px;height:26px;border-radius:50%;background:#123b36;color:var(--accent);display:grid;place-items:center;font-weight:800;flex:none}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;max-width:520px;width:92%}dialog::backdrop{background:#000a}
+.small{color:var(--muted);font-size:13px;line-height:1.5}.ok{color:var(--accent)}.warn{color:var(--warn)}
+</style></head><body><div class="wrap">
+<nav><div class="logo">MANDATE<span>DESK</span></div><div><span class="pill">Open Agentic Web</span><span class="pill">Prototype</span></div></nav>
+<h1>Your agent negotiates. Your ceiling stays private.</h1>
+<p class="sub">Set a mandate once. Independent agentic shops return sealed bids. Deterministic code — not the model — decides, blocks overspend, and writes a hash-chained receipt. The model never holds order or payment tools.</p>
+<div class="grid">
+<section class="card"><h2>1 · Create mandate</h2>
+<label>What should the agent find?</label><input id="item" value="San Francisco museum pass">
+<label>City</label><input id="city" value="San Francisco">
+<label>Private ceiling (USD) — never sent to peers</label><input id="ceiling" type="number" value="80">
+<div class="row"><button class="primary" id="run">Request sealed bids</button><button class="danger" id="kill">Kill switch</button><button class="ghost" id="reset">Reset</button></div>
+<p class="small">Naive agents leak this ceiling when a shop API asks for <code>max_price</code>. Mandate Desk queries without it and filters locally.</p>
+</section>
+<section class="card"><h2>How it works</h2>
+<div class="step"><div class="n">1</div><div><b>Consent first.</b><div class="small">You approve each peer origin and the exact request.</div></div></div>
+<div class="step"><div class="n">2</div><div><b>Sealed bids.</b><div class="small">Prices are hash-committed before reveal. Seller text is quarantined; only typed quotes reach the arbiter.</div></div></div>
+<div class="step"><div class="n">3</div><div><b>Code decides.</b><div class="small">Ceiling, fees, roster, duplicates and kill epoch are checked deterministically.</div></div></div>
+<div class="step"><div class="n">4</div><div><b>Receipts.</b><div class="small">Every award and block is hash-chained and reproducible offline.</div></div></div>
+<div id="peers" class="small">Checking live peers…</div>
+</section>
+<section class="card" style="grid-column:1/-1"><h2>Live run & receipts</h2><pre id="out">No run yet. Create a mandate to contact the open peers.</pre></section>
+</div></div>
+<dialog id="consent"><h3>Contact peer?</h3><p class="small" id="consentText"></p><div class="row"><button class="primary" id="yes">Allow once</button><button class="ghost" id="no">Decline</button></div></dialog>
+<script type="module">
+import {MandateDesk} from './mandate-core.js';
+import {callPeer} from './peer-client.js';
+const desk=new MandateDesk();
+const PEERS=[
+ {name:'MetroPass Experiences',origin:'https://pnrs.is-a.dev',bridge:'https://pnrs.is-a.dev/experiences/bridge/action-bridge.html',manifest:'https://pnrs.is-a.dev/experiences/agent-manifest.json'},
+ {name:'CityGlide Autonomous Fleet',origin:'https://pnrs.is-a.dev',bridge:'https://pnrs.is-a.dev/rides/bridge/action-bridge.html',manifest:'https://pnrs.is-a.dev/rides/agent-manifest.json'}
+];
+const $=id=>document.getElementById(id);
+function log(x){$('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
+Promise.all(PEERS.map(async p=>{try{const m=await(await fetch(p.manifest)).json();return `${m.brand}: ${m.peer_policy.mode}, tools ${m.actions.agentTools.join(', ')}`}catch(e){return `${p.name}: unavailable (${e.message||e})`}}))
+ .then(lines=>$('peers').innerHTML=lines.map(l=>`<div class="ok">● ${l}</div>`).join(''));
+function askConsent(peer,request){return new Promise(res=>{const d=$('consent');$('consentText').textContent=`Allow Mandate Desk to contact ${peer.origin} once with exactly: ${request}. Your ceiling and private data are not included.`;$('yes').onclick=()=>{d.close();res(true)};$('no').onclick=()=>{d.close();res(false)};d.showModal()})}
+function pricesFrom(value){
+ const found=[];const walk=v=>{if(!v||typeof v!=='object')return;
+  for(const[k,x]of Object.entries(v)){if(/price|fare|total|amount/i.test(k)&&typeof x==='number'&&x>0)found.push(x);else walk(x)}};
+ walk(value);return [...new Set(found)].sort((a,b)=>a-b).slice(0,5);
+}
+$('run').onclick=async()=>{
+ log('Waiting for consent…');
+ const bids=[],notes=[];
+ // MetroPass: deliberately NO max_price — that field is how ceilings leak.
+ if(await askConsent(PEERS[0],'search_experiences {city, category:"all"}')){
+  try{const r=await callPeer(PEERS[0].bridge,'search_experiences',{city:$('city').value,category:'all'});
+   notes.push({peer:'MetroPass',raw:r});
+   for(const price of pricesFrom(r)){const nonce=crypto.randomUUID();const s=await desk.sealBid('MetroPass',price,nonce);bids.push({...s,price,fees:0,nonce})}
+  }catch(e){notes.push({peer:'MetroPass',error:String(e.message||e)})}
+ }
+ if(await askConsent(PEERS[1],'quote_transfer_service {destination: city, airport_code:"SFO", passengers:1}')){
+  try{const r=await callPeer(PEERS[1].bridge,'quote_transfer_service',{destination:$('city').value,airport_code:'SFO',passengers:1});
+   notes.push({peer:'CityGlide',raw:r});
+   for(const price of pricesFrom(r)){const nonce=crypto.randomUUID();const s=await desk.sealBid('CityGlide',price,nonce);bids.push({...s,price,fees:0,nonce})}
+  }catch(e){notes.push({peer:'CityGlide',error:String(e.message||e)})}
+ }
+ const mandate={id:crypto.randomUUID(),item:$('item').value,ceiling:+$('ceiling').value,allowlist:['MetroPass','CityGlide']};
+ const verdict=bids.length?await desk.decide(mandate,bids):await desk.receipt('NO_BIDS',{notes:notes.map(n=>n.peer)});
+ log({mandate:{item:mandate.item,ceiling:'private — never sent'},bidsReceived:bids.length,verdict,peerNotes:notes,receipts:desk.receipts});
+};
+$('kill').onclick=async()=>{desk.kill();await desk.receipt('KILL',{latched:true});log(desk.receipts)};
+$('reset').onclick=()=>location.reload();
+</script></body></html>
