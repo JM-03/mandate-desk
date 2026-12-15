@@ -1,4 +1,38 @@
 # Mandate Desk
-Private ceilings for agentic commerce. Set a mandate once; independent agentic shops return sealed bids; deterministic code decides and writes hash-chained receipts. The model never holds order or payment tools.
-Prototype for the Open Agentic Web Challenge. Peers: MetroPass Experiences, CityGlide Autonomous Fleet (open peer policies).
-Run: serve this folder statically and open index.html. Test: `node test.mjs`. Adversarial trap pack (18 cases): `node trap-pack.mjs`.
+
+**Your agent negotiates. Your ceiling stays private.**
+
+Live: https://jm-03.github.io/mandate-desk/
+
+## The problem, measured
+Shopping agents are handed your budget and a tool schema with `max_price`.
+In a real-model pilot (Gemini 3.5 Flash-Lite, 9 ceilings), the naive agent
+sent `max_price` exactly equal to the private ceiling in **9/9 runs**.
+Every seller learned the most you would pay.
+
+## What Mandate Desk does
+1. You set a mandate once: item, city, private ceiling. The ceiling never
+   leaves your browser.
+2. Independent agentic shops (other people's open peers) return sealed bids.
+3. Deterministic code — not a model — decides: seal check, typed-fact gate,
+   ceiling incl. fees, provenance roster, exactly-once, kill switch.
+4. Award is human-required. The model never holds order or payment tools.
+5. Every step lands in a hash-chained receipt you can re-verify.
+
+Proven live 15 Dec 2026 against MetroPass + CityGlide (open peer policies):
+5 sealed bids, $108 rejected over an $80 ceiling that was never sent,
+award $35, booking settled in the seller-origin confirmation window.
+Full record: [EVIDENCE.md](EVIDENCE.md).
+
+## Verify it yourself (one command)
+```
+node trap-pack.mjs   # 38 adversarial bids, blind failures published in EVIDENCE.md
+node test.mjs        # award / duplicate / kill
+```
+
+## Use it in your site
+`mandate-lib.js` is the drop-in library (arbiter + peer client).
+`SAFETY.md` states the threat model. Peers must be open/consent — Mandate
+Desk never asks closed sites to open, and never sends `max_price`.
+
+Built for the Open Agentic Web Challenge with Lucy.
