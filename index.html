@@ -97,7 +97,10 @@ $('run').onclick=async()=>{
     }
     const settled=await desk.receipt('SETTLED',{seller:verdict.data.seller,total:verdict.data.total,result:r});
     const chainOk=desk.verifyChain?await desk.verifyChain():null;
-    $('verdict').innerHTML=`<b class="ok">Booked.</b> ${winner?winner.title:verdict.data.seller} — $${verdict.data.total} via ${verdict.data.seller}.<div class="small">Settlement receipt ${settled.hash.slice(0,16)}… · chain ${chainOk===null?'written':chainOk?'verified':'FAILED'} · ceiling was never sent</div>`;
+    const res=(r&&typeof r==='object')?(r.result||r):{};
+    const rows=Object.entries(res).filter(([k,v])=>['string','number','boolean'].includes(typeof v)).slice(0,8)
+      .map(([k,v])=>`<div class="small"><b>${k.replace(/_/g,' ')}:</b> ${String(v).slice(0,120)}</div>`).join('');
+    $('verdict').innerHTML=`<b class="ok">🎟 Booked — ${winner?winner.title:verdict.data.seller}</b><div class="small">Seller: ${verdict.data.seller} · Paid total: $${verdict.data.total} · Ceiling: never sent</div>${rows||'<div class="small">Seller confirmed the booking on its own origin.</div>'}<div class="small">Receipt ${settled.hash.slice(0,16)}… · chain ${chainOk===null?'written':chainOk?'verified':'FAILED'}</div>`;
     const dl=document.createElement('button');dl.textContent='Download receipts (JSON)';dl.style.marginTop='8px';
     dl.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(desk.receipts,null,2)],{type:'application/json'}));a.download='mandate-desk-receipts.json';a.click();};
     $('bids').appendChild(dl);
