@@ -12,3 +12,9 @@
   window (book_experience_pass EXP-SF-02, irreversible), user confirmed on seller origin,
   Mandate Desk showed "Booked. Seller confirmation received and written to receipts."
   First attempt timed out waiting for confirmation; retry succeeded.
+- Trap pack v1 (`node trap-pack.mjs`, 18 adversarial bids): first run 13/18.
+  Failures published, not hidden: negative price, zero price, negative fees,
+  NaN price and string price could win the arbiter. Fix: typed-fact gate in
+  mandate-core.js + mandate-lib.js (finite positive price, finite
+  non-negative fees, non-empty seller) before seal/ceiling checks.
+  Rerun 18/18 pass; `node test.mjs` still PASS.
