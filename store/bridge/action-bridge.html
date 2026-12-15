@@ -1,0 +1,1 @@
+<!doctype html><title>Mandate Desk bridge</title><script type="module">import{actions}from'../site-actions.js';addEventListener('message',async e=>{const{id,action,args}=e.data||{};if(!actions[action])return;const result=await actions[action](args||{});e.source.postMessage({id,result},e.origin)})</script>

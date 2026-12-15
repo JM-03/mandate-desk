@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandate Store — digital goods for agentic websites</title>
+<style>body{margin:0;font-family:Inter,system-ui,sans-serif;background:#070b14;color:#e8eefc}.wrap{max-width:900px;margin:0 auto;padding:40px 20px}h1{font-size:42px}.card{background:#0e1626;border:1px solid #1e2b45;border-radius:18px;padding:20px;margin:14px 0;display:flex;justify-content:space-between}.price{font-weight:800;color:#2dd4bf}.small{color:#93a4c3}</style></head>
+<body><div class="wrap"><h1>Mandate Store</h1><p class="small">Digital goods for builders of agentic websites. Peer-callable: search_products, quote_order, place_order.</p><div id="list"></div></div>
+<script>fetch('catalog.json').then(r=>r.json()).then(c=>{document.getElementById('list').innerHTML=c.products.map(p=>`<div class="card"><div><b>${p.title}</b><div class="small">${p.id} · instant digital delivery</div></div><div class="price">$${p.price_usd}</div></div>`).join('')})</script>
+</body></html>
