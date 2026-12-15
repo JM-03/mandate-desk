@@ -93,7 +93,7 @@ $('run').onclick=async()=>{
     if(verdict.data.seller==='MetroPass'&&winner&&winner.id){
      r=await callPeerPopup(PEERS[0].bridge,'book_experience_pass',{experience_id:winner.id,attendee_name:'Mandate Desk Guest',tickets:1});
     }else{
-     r=await callPeerPopup(PEERS[1].bridge,'schedule_airport_transfer',{destination:$('city').value,airport_code:'SFO',passengers:1});
+     r=await callPeerPopup(PEERS[1].bridge,'schedule_airport_transfer',{vehicle_class:winner?winner.title:'Executive EV Sedan',passenger_name:'Mandate Desk Guest',pickup_location:'SFO Terminal 2 Curbside',dropoff_location:$('city').value});
     }
     await desk.receipt('SETTLED',{seller:verdict.data.seller,total:verdict.data.total,result:r});
     $('verdict').innerHTML=`<b class="ok">Booked.</b> Seller confirmation received and written to receipts.`;
