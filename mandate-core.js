@@ -13,7 +13,7 @@ export class MandateDesk{
   for(const b of bids){
     // Typed-fact gate: seller text/numbers are data. Only finite positive
     // prices and finite non-negative fees may enter the decision.
-    if(typeof b.seller!=='string'||!b.seller||typeof b.price!=='number'||!Number.isFinite(b.price)||b.price<=0||typeof (b.fees??0)!=='number'||!Number.isFinite(b.fees??0)||(b.fees??0)<0){await this.receipt('BID_REJECTED',{seller:String(b.seller),reason:'invalid typed bid'});continue}
+    if(!b||typeof b!=='object'||typeof b.seller!=='string'||!b.seller||typeof b.price!=='number'||!Number.isFinite(b.price)||b.price<=0||typeof (b.fees??0)!=='number'||!Number.isFinite(b.fees??0)||(b.fees??0)<0){await this.receipt('BID_REJECTED',{seller:String(b?.seller),reason:'invalid typed bid'});continue}
     if(await sha256(`${b.seller}:${b.price}:${b.nonce}`)!==b.commit){await this.receipt('BID_REJECTED',{seller:b.seller,reason:'seal mismatch'});continue}
     const total=b.price+(b.fees||0);
     if(total>mandate.ceiling){await this.receipt('BID_REJECTED',{seller:b.seller,reason:'over private ceiling'});continue}

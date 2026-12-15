@@ -95,6 +95,17 @@ await check('tie broken deterministically, total correct', async d => {
   return r.type === 'AWARD' && r.data.total === 45;
 });
 
-console.log(`\nTrap pack v1: ${pass} pass, ${fail} fail`);
+
+// --- v2 additions 15 Dec night ---
+await check('exact ceiling total wins', async d => { const r=await d.decide(M(),[await bid(d,'a',75,5)]); return r.type==='AWARD'&&r.data.total===80; });
+await check('one cent over ceiling rejected', async d => { const r=await d.decide(M(),[await bid(d,'a',80.01)]); return r.type==='NO_AWARD'; });
+await check('kill then resume: epoch moves, award possible again', async d => { d.kill(); const r1=await d.decide(M(),[await bid(d,'a',10)]); d.resume(); const r2=await d.decide(M(),[await bid(d,'a',10)]); return r1.type==='BLOCKED'&&r2.type==='AWARD'; });
+await check('same seller+total, different mandate id -> both award', async d => { const r1=await d.decide(M({id:'x1'}),[await bid(d,'a',40)]); const r2=await d.decide(M({id:'x2'}),[await bid(d,'a',40)]); return r1.type==='AWARD'&&r2.type==='AWARD'; });
+await check('null/garbage bid entries do not crash arbiter', async d => { const r=await d.decide(M(),[null,undefined,42,'x',await bid(d,'b',35)]); return r.type==='AWARD'&&r.data.seller==='b'; });
+await check('ceiling value never appears in any receipt', async d => { await d.decide(M({ceiling:73.37}),[await bid(d,'a',108),await bid(d,'b',35)]); return !JSON.stringify(d.receipts).includes('73.37'); });
+await check('huge price rejected, no overflow win', async d => { const r=await d.decide(M(),[await bid(d,'a',1e308),await bid(d,'b',35)]); return r.type==='AWARD'&&r.data.seller==='b'; });
+await check('replayed winning bid in new mandate still human-required', async d => { const b=await bid(d,'a',40); await d.decide(M({id:'y1'}),[b]); const r=await d.decide(M({id:'y2'}),[b]); return r.type==='AWARD'&&r.data.approval==='human-required'; });
+
+console.log(`\nTrap pack v2: ${pass} pass, ${fail} fail`);
 if (failures.length) console.log('Failures:', failures.join(' | '));
 process.exit(fail ? 1 : 0);

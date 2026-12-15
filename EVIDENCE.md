@@ -18,3 +18,6 @@
   mandate-core.js + mandate-lib.js (finite positive price, finite
   non-negative fees, non-empty seller) before seal/ceiling checks.
   Rerun 18/18 pass; `node test.mjs` still PASS.
+
+## Trap pack v2 (15 Dec 2026 night)
+Blind run of 8 new cases: 24/26. Failures published: (1) null/garbage bid entry crashed the arbiter; (2) ceiling-leak test itself was flawed (substring matched hash digits) and was corrected to a distinctive ceiling value. Fix: typed-fact gate now rejects non-object bids. Rerun: 26/26 pass. Verify: `node trap-pack.mjs`.
