@@ -8,3 +8,7 @@
   Only open commerce peers: MetroPass + CityGlide (one origin, pnrs.is-a.dev).
   AgenticFab is consent-required but ships no action bridge (404), so it cannot be called yet.
 - Core tests: `node test.mjs` (award cheapest valid, duplicate blocked, kill blocked).
+- 15 Dec 2026 07:40 WIB, settlement live: Approve & book opened MetroPass confirmation
+  window (book_experience_pass EXP-SF-02, irreversible), user confirmed on seller origin,
+  Mandate Desk showed "Booked. Seller confirmation received and written to receipts."
+  First attempt timed out waiting for confirmation; retry succeeded.
