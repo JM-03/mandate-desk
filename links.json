@@ -1,1 +1,12 @@
-{"version":1,"networks":{"mandate_desk":{"kasirku":"https://kasirku.trade/toko/rumah-arny","factgate":"https://factgate.vercel.app","agent_atlas":"https://agent-atlas-phi.vercel.app"}}}
+{
+  "peers": [
+    {
+      "name": "MetroPass Experiences",
+      "url": "https://pnrs.is-a.dev/experiences/"
+    },
+    {
+      "name": "CityGlide Autonomous Fleet",
+      "url": "https://pnrs.is-a.dev/rides/"
+    }
+  ]
+}

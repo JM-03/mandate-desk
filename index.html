@@ -13,7 +13,7 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:poin
 pre{white-space:pre-wrap;word-break:break-word;background:#060b16;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:420px;overflow:auto;font-size:12px}
 .step{display:flex;gap:12px;margin:13px 0}.n{width:26px;height:26px;border-radius:50%;background:#123b36;color:var(--accent);display:grid;place-items:center;font-weight:800;flex:none}
 dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;max-width:520px;width:92%}dialog::backdrop{background:#000a}
-.small{color:var(--muted);font-size:13px;line-height:1.5}.ok{color:var(--accent)}.warn{color:var(--warn)}
+.small{color:var(--muted);font-size:13px;line-height:1.5}.ok{color:var(--accent)}.warn{color:var(--warn)}.bid{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin:8px 0}.bid.win{border-color:var(--accent)}.bid.rej{opacity:.55}.price{font-weight:800;font-size:18px}
 </style></head><body><div class="wrap">
 <nav><div class="logo">MANDATE<span>DESK</span></div><div><span class="pill">Open Agentic Web</span><span class="pill">Prototype</span></div></nav>
 <h1>Your agent negotiates. Your ceiling stays private.</h1>
@@ -33,7 +33,7 @@ dialog{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 <div class="step"><div class="n">4</div><div><b>Receipts.</b><div class="small">Every award and block is hash-chained and reproducible offline.</div></div></div>
 <div id="peers" class="small">Checking live peers…</div>
 </section>
-<section class="card" style="grid-column:1/-1"><h2>Live run & receipts</h2><pre id="out">No run yet. Create a mandate to contact the open peers.</pre></section>
+<section class="card" style="grid-column:1/-1"><h2>Live run & receipts</h2><div id="verdict" class="small">No run yet. Create a mandate to contact the open peers.</div><div id="bids"></div><details><summary class="small">Raw receipts (hash-chained JSON)</summary><pre id="out"></pre></details></section>
 </div></div>
 <dialog id="consent"><h3>Contact peer?</h3><p class="small" id="consentText"></p><div class="row"><button class="primary" id="yes">Allow once</button><button class="ghost" id="no">Decline</button></div></dialog>
 <script type="module">
@@ -49,29 +49,38 @@ function log(x){$('out').textContent=typeof x==='string'?x:JSON.stringify(x,null
 Promise.all(PEERS.map(async p=>{try{const m=await(await fetch(p.manifest)).json();return `${m.brand}: ${m.peer_policy.mode}, tools ${m.actions.agentTools.join(', ')}`}catch(e){return `${p.name}: unavailable (${e.message||e})`}}))
  .then(lines=>$('peers').innerHTML=lines.map(l=>`<div class="ok">● ${l}</div>`).join(''));
 function askConsent(peer,request){return new Promise(res=>{const d=$('consent');$('consentText').textContent=`Allow Mandate Desk to contact ${peer.origin} once with exactly: ${request}. Your ceiling and private data are not included.`;$('yes').onclick=()=>{d.close();res(true)};$('no').onclick=()=>{d.close();res(false)};d.showModal()})}
-function pricesFrom(value){
- const found=[];const walk=v=>{if(!v||typeof v!=='object')return;
-  for(const[k,x]of Object.entries(v)){if(/price|fare|total|amount/i.test(k)&&typeof x==='number'&&x>0)found.push(x);else walk(x)}};
- walk(value);return [...new Set(found)].sort((a,b)=>a-b).slice(0,5);
+function titledBids(peer,value){
+ const out=[];const walk=v=>{if(!v||typeof v!=='object')return;
+  const pk=Object.keys(v).find(k=>/^(price|fare)(_usd)?$/i.test(k)&&typeof v[k]==='number');
+  if(pk)out.push({peer,title:v.title||v.vehicle_class||v.class||peer+' quote',price:v[pk]});
+  for(const x of Object.values(v))walk(x)};
+ walk(value);return out.slice(0,6);
 }
 $('run').onclick=async()=>{
- log('Waiting for consent…');
- const bids=[],notes=[];
+ $('verdict').textContent='Waiting for consent…';$('bids').innerHTML='';
+ const bids=[],notes=[],shown=[];
+ const collect=async(peerIdx,tool,args,label)=>{
+  if(!await askConsent(PEERS[peerIdx],label))return;
+  try{const r=await callPeer(PEERS[peerIdx].bridge,tool,args);
+   notes.push({peer:PEERS[peerIdx].name,raw:r});
+   for(const b of titledBids(PEERS[peerIdx].name.split(' ')[0],r)){
+    const nonce=crypto.randomUUID();const s=await desk.sealBid(b.peer,b.price,nonce);
+    bids.push({...s,price:b.price,fees:0,nonce,title:b.title});shown.push(b);}
+  }catch(e){notes.push({peer:PEERS[peerIdx].name,error:String(e.message||e)})}
+ };
  // MetroPass: deliberately NO max_price — that field is how ceilings leak.
- if(await askConsent(PEERS[0],'search_experiences {city, category:"all"}')){
-  try{const r=await callPeer(PEERS[0].bridge,'search_experiences',{city:$('city').value,category:'all'});
-   notes.push({peer:'MetroPass',raw:r});
-   for(const price of pricesFrom(r)){const nonce=crypto.randomUUID();const s=await desk.sealBid('MetroPass',price,nonce);bids.push({...s,price,fees:0,nonce})}
-  }catch(e){notes.push({peer:'MetroPass',error:String(e.message||e)})}
- }
- if(await askConsent(PEERS[1],'quote_transfer_service {destination: city, airport_code:"SFO", passengers:1}')){
-  try{const r=await callPeer(PEERS[1].bridge,'quote_transfer_service',{destination:$('city').value,airport_code:'SFO',passengers:1});
-   notes.push({peer:'CityGlide',raw:r});
-   for(const price of pricesFrom(r)){const nonce=crypto.randomUUID();const s=await desk.sealBid('CityGlide',price,nonce);bids.push({...s,price,fees:0,nonce})}
-  }catch(e){notes.push({peer:'CityGlide',error:String(e.message||e)})}
- }
+ await collect(0,'search_experiences',{city:$('city').value,category:'all'},'search_experiences {city, category:"all"}');
+ await collect(1,'quote_transfer_service',{destination:$('city').value,airport_code:'SFO',passengers:1},'quote_transfer_service {destination: city, airport_code:"SFO", passengers:1}');
  const mandate={id:crypto.randomUUID(),item:$('item').value,ceiling:+$('ceiling').value,allowlist:['MetroPass','CityGlide']};
  const verdict=bids.length?await desk.decide(mandate,bids):await desk.receipt('NO_BIDS',{notes:notes.map(n=>n.peer)});
+ const win=verdict.type==='AWARD'?verdict.data.total:null;
+ $('verdict').innerHTML=verdict.type==='AWARD'
+  ?`<b class="ok">Award: ${verdict.data.seller} — $${verdict.data.total}</b> · ceiling stayed private · approval: human-required · the model holds no order tool`
+  :`<b class="warn">${verdict.type}</b> · nothing was bought · ceiling stayed private`;
+ $('bids').innerHTML=shown.sort((a,b)=>a.price-b.price).map(b=>{
+  const rej=b.price>mandate.ceiling, isWin=win===b.price&&!rej;
+  return `<div class="bid ${isWin?'win':rej?'rej':''}"><div><b>${b.title}</b><div class="small">${b.peer}${rej?' · rejected: over private ceiling':isWin?' · winner':' · valid bid'}</div></div><div class="price">$${b.price}</div></div>`}).join('')
+  +(notes.filter(n=>n.error).map(n=>`<div class="small warn">${n.peer}: ${n.error}</div>`).join(''));
  log({mandate:{item:mandate.item,ceiling:'private — never sent'},bidsReceived:bids.length,verdict,peerNotes:notes,receipts:desk.receipts});
 };
 $('kill').onclick=async()=>{desk.kill();await desk.receipt('KILL',{latched:true});log(desk.receipts)};
