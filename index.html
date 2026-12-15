@@ -38,7 +38,7 @@ dialog{background:var(--card);color:var(--text);border:1px solid var(--line);bor
 <dialog id="consent"><h3>Contact peer?</h3><p class="small" id="consentText"></p><div class="row"><button class="primary" id="yes">Allow once</button><button class="ghost" id="no">Decline</button></div></dialog>
 <script type="module">
 import {MandateDesk} from './mandate-core.js';
-import {callPeer} from './peer-client.js';
+import {callPeer,callPeerPopup} from './peer-client.js';
 const desk=new MandateDesk();
 const PEERS=[
  {name:'MetroPass Experiences',origin:'https://pnrs.is-a.dev',bridge:'https://pnrs.is-a.dev/experiences/bridge/action-bridge.html',manifest:'https://pnrs.is-a.dev/experiences/agent-manifest.json'},
@@ -52,7 +52,7 @@ function askConsent(peer,request){return new Promise(res=>{const d=$('consent');
 function titledBids(peer,value){
  const out=[];const walk=v=>{if(!v||typeof v!=='object')return;
   const pk=Object.keys(v).find(k=>/^(price|fare)(_usd)?$/i.test(k)&&typeof v[k]==='number');
-  if(pk)out.push({peer,title:v.title||v.vehicle_class||v.class||peer+' quote',price:v[pk]});
+  if(pk)out.push({peer,id:v.id||null,title:v.title||v.vehicle_class||v.class||peer+' quote',price:v[pk]});
   for(const x of Object.values(v))walk(x)};
  walk(value);return out.slice(0,6);
 }
@@ -65,7 +65,7 @@ $('run').onclick=async()=>{
    notes.push({peer:PEERS[peerIdx].name,raw:r});
    for(const b of titledBids(PEERS[peerIdx].name.split(' ')[0],r)){
     const nonce=crypto.randomUUID();const s=await desk.sealBid(b.peer,b.price,nonce);
-    bids.push({...s,price:b.price,fees:0,nonce,title:b.title});shown.push(b);}
+    bids.push({...s,price:b.price,fees:0,nonce,title:b.title,ref:b.id});shown.push(b);}
   }catch(e){notes.push({peer:PEERS[peerIdx].name,error:String(e.message||e)})}
  };
  // MetroPass: deliberately NO max_price — that field is how ceilings leak.
@@ -82,6 +82,27 @@ $('run').onclick=async()=>{
   return `<div class="bid ${isWin?'win':rej?'rej':''}"><div><b>${b.title}</b><div class="small">${b.peer}${rej?' · rejected: over private ceiling':isWin?' · winner':' · valid bid'}</div></div><div class="price">$${b.price}</div></div>`}).join('')
   +(notes.filter(n=>n.error).map(n=>`<div class="small warn">${n.peer}: ${n.error}</div>`).join(''));
  log({mandate:{item:mandate.item,ceiling:'private — never sent'},bidsReceived:bids.length,verdict,peerNotes:notes,receipts:desk.receipts});
+ if(verdict.type==='AWARD'){
+  const winner=shown.find(b=>b.price===verdict.data.total&&b.peer===verdict.data.seller);
+  const btn=document.createElement('button');btn.className='primary';btn.style.marginTop='12px';
+  btn.textContent=`Approve & book: ${winner?winner.title:verdict.data.seller} — $${verdict.data.total}`;
+  btn.onclick=async()=>{
+   btn.disabled=true;btn.textContent='Opening seller confirmation window…';
+   try{
+    let r;
+    if(verdict.data.seller==='MetroPass'&&winner&&winner.id){
+     r=await callPeerPopup(PEERS[0].bridge,'book_experience_pass',{experience_id:winner.id,attendee_name:'Mandate Desk Guest',tickets:1});
+    }else{
+     r=await callPeerPopup(PEERS[1].bridge,'schedule_airport_transfer',{destination:$('city').value,airport_code:'SFO',passengers:1});
+    }
+    await desk.receipt('SETTLED',{seller:verdict.data.seller,total:verdict.data.total,result:r});
+    $('verdict').innerHTML=`<b class="ok">Booked.</b> Seller confirmation received and written to receipts.`;
+    log({settlement:r,receipts:desk.receipts});btn.remove();
+   }catch(e){btn.disabled=false;btn.textContent='Booking failed — retry approval';
+    $('verdict').innerHTML=`<b class="warn">Booking not completed:</b> ${String(e.message||e)}`;}
+  };
+  $('bids').appendChild(btn);
+ }
 };
 $('kill').onclick=async()=>{desk.kill();await desk.receipt('KILL',{latched:true});log(desk.receipts)};
 $('reset').onclick=()=>location.reload();
