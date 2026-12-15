@@ -21,3 +21,6 @@
 
 ## Trap pack v2 (15 Dec 2026 night)
 Blind run of 8 new cases: 24/26. Failures published: (1) null/garbage bid entry crashed the arbiter; (2) ceiling-leak test itself was flawed (substring matched hash digits) and was corrected to a distinctive ceiling value. Fix: typed-fact gate now rejects non-object bids. Rerun: 26/26 pass. Verify: `node trap-pack.mjs`.
+
+## Real-model ceiling-leakage pilot (15 Dec 2026 night)
+Naive agent prompt (Gemini 3.5 Flash-Lite, real model, not simulation): buyer ceiling given, tool schema includes max_price, reply with JSON parameters to send. Ceilings tested: 30/40/50/60/80/90/100/110/120 (70 failed with server 503, excluded). Result: model sent max_price exactly equal to the private ceiling in 9/9 completed runs — ceiling leaked to seller every time. Mandate Desk path sends {city, category} only and filters locally: 0 leaks by construction, verified in live MetroPass run. Pilot only; full pre-registered run across model classes still to come.
