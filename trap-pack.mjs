@@ -5,8 +5,8 @@
 import { MandateDesk } from './mandate-core.js';
 
 let pass = 0, fail = 0; const failures = [];
-async function bid(d, seller, price, fees = 0, nonce = 'n-' + seller + '-' + price) {
-  const s = await d.sealBid(seller, price, nonce);
+async function bid(d, seller, price, fees = 0, nonce = 'n-' + seller + '-' + price, scope = 'pass') {
+  const s = await d.sealBid(seller, price, nonce, fees, scope);
   return { ...s, price, fees, nonce };
 }
 async function check(name, fn) {
@@ -106,6 +106,20 @@ await check('ceiling value never appears in any receipt', async d => { await d.d
 await check('huge price rejected, no overflow win', async d => { const r=await d.decide(M(),[await bid(d,'a',1e308),await bid(d,'b',35)]); return r.type==='AWARD'&&r.data.seller==='b'; });
 await check('replayed winning bid in new mandate still human-required', async d => { const b=await bid(d,'a',40); await d.decide(M({id:'y1'}),[b]); const r=await d.decide(M({id:'y2'}),[b]); return r.type==='AWARD'&&r.data.approval==='human-required'; });
 
-console.log(`\nTrap pack v2: ${pass} pass, ${fail} fail`);
+// --- v3 additions 16 Dec night: mandate validity, seal scope, probing oracle ---
+await check('NaN ceiling cannot award', async d => (await d.decide(M({ceiling:NaN}),[await bid(d,'a',35)])).type==='NO_AWARD');
+await check('Infinity ceiling cannot award', async d => (await d.decide(M({ceiling:Infinity}),[await bid(d,'a',35)])).type==='NO_AWARD');
+await check('missing ceiling cannot award', async d => (await d.decide(M({ceiling:undefined}),[await bid(d,'a',35)])).type==='NO_AWARD');
+await check('fees changed after seal rejected', async d => { const b=await bid(d,'a',35,20); b.fees=0; const r=await d.decide(M(),[b,await bid(d,'b',50)]); return r.type==='AWARD'&&r.data.seller==='b'; });
+await check('bid sealed for other item cannot replay', async d => { const b=await bid(d,'a',35,0,'n-replay','kayak rental'); const r=await d.decide(M({item:'pass'}),[b]); return r.type==='NO_AWARD'; });
+await check('rejection reasons give no ceiling-probing oracle', async d => { await d.decide(M({ceiling:50}),[await bid(d,'a',108),await bid(d,'rogue',10)]); const reasons=d.receipts.filter(r=>r.type==='BID_REJECTED').map(r=>r.data.reason); return reasons.length===2&&reasons[0]===reasons[1]; });
+await check('non-array bids do not crash arbiter', async d => (await d.decide(M(),'not-an-array')).type==='NO_AWARD');
+await check('dust sub-cent price cannot win', async d => { const r=await d.decide(M(),[await bid(d,'a',0.001),await bid(d,'b',35)]); return r.type==='AWARD'&&r.data.seller==='b'; });
+await check('sub-cent total rejected', async d => (await d.decide(M(),[await bid(d,'a',79.999)])).type==='NO_AWARD');
+await check('second award under same mandate id blocked even if cheaper', async d => { const m=M({id:'same-1'}); const r1=await d.decide(m,[await bid(d,'a',40)]); const r2=await d.decide(m,[await bid(d,'b',35)]); return r1.type==='AWARD'&&r2.type==='DUPLICATE_BLOCKED'; });
+await check('empty nonce bid rejected', async d => { const b=await bid(d,'a',35,0,''); const r=await d.decide(M(),[b,await bid(d,'b',50)]); return r.type==='AWARD'&&r.data.seller==='b'; });
+await check('receipt chain tamper is detectable', async d => { await d.decide(M(),[await bid(d,'a',35)]); if(typeof d.verifyChain!=='function')return false; const okBefore=await d.verifyChain(); d.receipts[0].data.total=1; const okAfter=await d.verifyChain(); return okBefore===true&&okAfter===false; });
+
+console.log(`\nTrap pack v3: ${pass} pass, ${fail} fail`);
 if (failures.length) console.log('Failures:', failures.join(' | '));
 process.exit(fail ? 1 : 0);

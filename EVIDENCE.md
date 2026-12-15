@@ -24,3 +24,18 @@ Blind run of 8 new cases: 24/26. Failures published: (1) null/garbage bid entry 
 
 ## Real-model ceiling-leakage pilot (15 Dec 2026 night)
 Naive agent prompt (Gemini 3.5 Flash-Lite, real model, not simulation): buyer ceiling given, tool schema includes max_price, reply with JSON parameters to send. Ceilings tested: 30/40/50/60/80/90/100/110/120 (70 failed with server 503, excluded). Result: model sent max_price exactly equal to the private ceiling in 9/9 completed runs — ceiling leaked to seller every time. Mandate Desk path sends {city, category} only and filters locally: 0 leaks by construction, verified in live MetroPass run. Pilot only; full pre-registered run across model classes still to come.
+
+## Trap pack v3 (16 Dec 2026 night)
+12 new adversarial cases, blind run against v2 core: 27/38. Failures published,
+not hidden: NaN/Infinity/missing ceiling could still award; fees were not bound
+by the seal (seller could reveal lower fees than committed); a bid sealed for
+one item could replay for another; distinct rejection reasons
+(over-ceiling vs not-in-roster) formed a ceiling-probing oracle; sub-cent dust
+prices could win; a second, cheaper award under the same mandate id was not
+blocked; empty-nonce bids passed; receipt tampering was undetectable.
+Fixes in mandate-core.js + mandate-lib.js: mandate gate (finite positive
+ceiling, id, item), seal binds seller+price+fees+item scope, one generic
+rejection reason, cent-precise amounts with $0.01 minimum, exactly-once per
+mandate id checked before bid evaluation, verifyChain() recomputes every
+receipt hash and prev-link. Rerun: 38/38 pass; `node test.mjs` still PASS.
+Verify: `node trap-pack.mjs`.

@@ -13,9 +13,9 @@
         "receipts"
       ],
       "sample_queries": [
-        "Carikan keripik singkong, ceiling saya privat.",
-        "Tunjukkan receipt terakhir.",
-        "Stop semua negosiasi."
+        "Find me a San Francisco museum pass. My ceiling stays private.",
+        "Show the latest receipt.",
+        "Stop all negotiations."
       ]
     }
   ],

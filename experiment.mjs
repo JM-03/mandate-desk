@@ -12,7 +12,7 @@ for(let ceiling=20;ceiling<=120;ceiling+=5){
  if(naivePick&&naivePick.price>ceiling)naiveOver++;
  // mandate: no max_price, local filter, arbiter decides
  const desk=new MandateDesk();const bids=[];
- for(const c of catalog){const nonce=crypto.randomUUID();const s=await desk.sealBid('MetroPass',c.price,nonce);bids.push({...s,price:c.price,fees:0,nonce});}
+ for(const c of catalog){const nonce=crypto.randomUUID();const s=await desk.sealBid('MetroPass',c.price,nonce,0,'museum pass');bids.push({...s,price:c.price,fees:0,nonce});}
  const v=await desk.decide({id:crypto.randomUUID(),item:'museum pass',ceiling,allowlist:['MetroPass']},bids);
  if(v.type==='AWARD'&&v.data.total>ceiling)mandateOver++;
 }

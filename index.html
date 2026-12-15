@@ -64,7 +64,7 @@ $('run').onclick=async()=>{
   try{const r=await callPeer(PEERS[peerIdx].bridge,tool,args);
    notes.push({peer:PEERS[peerIdx].name,raw:r});
    for(const b of titledBids(PEERS[peerIdx].name.split(' ')[0],r)){
-    const nonce=crypto.randomUUID();const s=await desk.sealBid(b.peer,b.price,nonce);
+    const nonce=crypto.randomUUID();const s=await desk.sealBid(b.peer,b.price,nonce,0,$('item').value);
     bids.push({...s,price:b.price,fees:0,nonce,title:b.title,ref:b.id});shown.push(b);}
   }catch(e){notes.push({peer:PEERS[peerIdx].name,error:String(e.message||e)})}
  };
