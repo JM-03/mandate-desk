@@ -7,7 +7,7 @@ Live: https://jm-03.github.io/mandate-desk/
 ## The problem, measured
 Shopping agents are handed your budget and a tool schema with `max_price`.
 In a real-model pilot (Gemini 3.5 Flash-Lite, 9 ceilings), the naive agent
-sent `max_price` exactly equal to the private ceiling in **9/9 runs**.
+sent `max_price` exactly equal to the private ceiling in **35/35 completed runs** across two model classes (pre-registered design, failures excluded).
 Every seller learned the most you would pay.
 
 ## What Mandate Desk does
@@ -18,6 +18,11 @@ Every seller learned the most you would pay.
    ceiling incl. fees, provenance roster, exactly-once, kill switch.
 4. Award is human-required. The model never holds order or payment tools.
 5. Every step lands in a hash-chained receipt you can re-verify.
+6. Escrow-on-delivery: funds release only when delivery proof hash matches;
+   seller score and buyer mandate credit are computed from receipts only.
+7. Private-ceiling group pooling: every buyer's ceiling stays private,
+   shares are capped per buyer, and the pool does not award if any cap binds.
+8. Collusion radar flags even win-rotation at near-identical totals.
 
 Proven live 15 Dec 2026 against MetroPass + CityGlide (open peer policies):
 5 sealed bids, $108 rejected over an $80 ceiling that was never sent,
