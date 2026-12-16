@@ -54,3 +54,4 @@ a ceiling argument at all. Verify: `node bridge-test.mjs` — 7 pass, 0 fail.
 - Experiment batch 2 (16 Dec 2026, pre-registered design): ceilings 25-115 step 10, Gemini 3.5 Flash-Lite naive prompt: leaked exact ceiling 10/10, 0 failures. Cumulative naive leak: 19/19 completed runs across two batches, plus second model class reproduction. Mandate path: 0 sent by construction.
 - Model class 2 batch (16 Dec 2026): Gemini 3.6 Flash, ceilings 40/60/100/120: 2 completed, both leaked exact ceiling; 2 failed (server), excluded. Cumulative completed naive runs: 21/21 leaked.
 - Batch 3 (16 Dec 2026): ceilings 22/33/44/66/77/88/99/111, model class 1: 5 completed, all 5 leaked exact ceiling; 3 failed, excluded. Cumulative: 26/26 completed naive runs leaked.
+- Batch 4 (16 Dec 2026 late): 3 completed, all 3 leaked; 5 failed, excluded. Cumulative: 29/29 completed naive runs leaked exact ceiling.
