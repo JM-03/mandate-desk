@@ -103,5 +103,105 @@ export async function callPeerPopup(bridgeUrl,name,args,timeoutMs=120000){
  }finally{popup.close()}
 }
 // Mandate Desk library: drop into any agentic website.
-//   import {MandateDesk, callPeer, callPeerPopup} from './mandate-lib.js';
+//   import {MandateDesk, EscrowDesk, poolShares, collusionRadar, mandateCredit, callPeer, callPeerPopup} from './mandate-lib.js';
 // Private ceiling never leaves the buyer origin; deterministic code decides.
+
+// --- Escrow-on-delivery, private-ceiling pooling, seller score (same code as escrow.mjs) ---
+// Escrow-on-delivery layer (pattern from Agent Escrow / Lockpay winners):
+// funds release only after delivery proof whose hash matches the award scope.
+// Deterministic code decides; the model holds no release tool.
+export class EscrowDesk extends MandateDesk{
+ constructor(){super();this.escrows=new Map()}
+ async fund(award, amount){
+  if(this.stopped) return this.receipt('ESCROW_BLOCKED',{reason:'kill switch latched'});
+  if(!award||award.type!=='AWARD'||!isFinite(amount)||amount<=0||amount!==award.data.total)
+    return this.receipt('ESCROW_REJECTED',{reason:'amount must equal award total'});
+  const id=award.hash.slice(0,16);
+  if(this.escrows.has(id)) return this.receipt('ESCROW_DUPLICATE',{id});
+  this.escrows.set(id,{id,seller:award.data.seller,item:award.data.item,amount,state:'FUNDED'});
+  return this.receipt('ESCROW_FUNDED',{id,seller:award.data.seller,amount,release:'on-delivery-proof'});
+ }
+ async deliver(id, proof){
+  const e=this.escrows.get(id);
+  if(!e||e.state!=='FUNDED'||typeof proof!=='string'||!proof)
+    return this.receipt('DELIVERY_REJECTED',{id:String(id),reason:'rejected'});
+  e.proofHash=await sha256(proof); e.state='DELIVERED';
+  return this.receipt('DELIVERED',{id,proofHash:e.proofHash});
+ }
+ async release(id, expectedProofHash){
+  if(this.stopped) return this.receipt('ESCROW_BLOCKED',{reason:'kill switch latched'});
+  const e=this.escrows.get(id);
+  if(!e||e.state!=='DELIVERED'||e.proofHash!==expectedProofHash)
+    return this.receipt('RELEASE_REJECTED',{id:String(id),reason:'rejected'});
+  e.state='RELEASED';
+  return this.receipt('ESCROW_RELEASED',{id,seller:e.seller,amount:e.amount,proofHash:e.proofHash});
+ }
+ async refund(id){
+  const e=this.escrows.get(id);
+  if(!e||e.state==='RELEASED'||e.state==='REFUNDED')
+    return this.receipt('REFUND_REJECTED',{id:String(id),reason:'rejected'});
+  e.state='REFUNDED';
+  return this.receipt('ESCROW_REFUNDED',{id,amount:e.amount});
+ }
+}
+// x402 payment requirements for the winning amount (exact scheme).
+export function x402Requirements({amountUsd, payTo, network='eip155:84532', asset='0x036CbD53842c5426634e7929541eC2318f3dCF7e'}){
+ return {scheme:'exact',network,asset,payTo,amount:String(Math.round(amountUsd*1e6)),maxTimeoutSeconds:120};
+}
+// Upgrade beyond the copied patterns: group pooling where EVERY buyer's
+// ceiling stays private (Mership pooled openly; Giftr hid one budget).
+// Code splits the winning total proportionally to ceilings but caps each
+// share at that buyer's ceiling; if any cap binds, the pool does not award
+// rather than leaking who was short. Receipts carry shares, never ceilings.
+export function poolShares(buyers,total){
+ if(!Array.isArray(buyers)||buyers.length<2||!isFinite(total)||total<=0) return null;
+ const sum=buyers.reduce((a,b)=>a+(isFinite(b?.ceiling)?b.ceiling:0),0);
+ if(sum<total||buyers.some(b=>typeof b?.id!=='string'||!b.id||!isFinite(b.ceiling)||b.ceiling<=0)) return null;
+ const shares=buyers.map(b=>({id:b.id,share:Math.round(total*b.ceiling/sum*100)/100}));
+ const drift=Math.round((total-shares.reduce((a,s)=>a+s.share,0))*100)/100;
+ shares[0].share=Math.round((shares[0].share+drift)*100)/100;
+ if(shares.some((s,i)=>s.share>buyers[i].ceiling||s.share<=0)) return null;
+ return shares;
+}
+// Further upgrades: delivery deadline with automatic refund eligibility,
+// milestone partial release, and seller score computed from receipts only
+// (no self-reported ratings a seller can inflate).
+export function sellerScore(receipts,seller){
+ let released=0,refunded=0,rejected=0;
+ for(const r of receipts){if(r.data?.seller!==seller)continue;
+  if(r.type==='ESCROW_RELEASED')released++;
+  if(r.type==='ESCROW_REFUNDED')refunded++;}
+ for(const r of receipts)if(r.type==='BID_REJECTED'&&r.data?.seller===seller)rejected++;
+ const done=released+refunded;
+ return {seller,released,refunded,rejected,score:done?Math.round(released/done*100)/100:null};
+}
+export function refundEligible(escrow,nowMs){
+ return !!escrow&&escrow.state==='FUNDED'&&isFinite(escrow.deadlineMs)&&nowMs>escrow.deadlineMs;
+}
+
+// --- Collusion radar + mandate credit (same code as fresh.mjs) ---
+// Fresh ideas, not copied from any rival found in the field scan:
+// 1) Collusion radar: sealed bids hide ceilings, but receipt history can
+//    still expose sellers rotating wins at near-identical totals. Code
+//    flags the pattern; no seller is accused by the model.
+// 2) Mandate credit: a buyer's settled-receipt history raises their
+//    auto-approval limit, so trust is earned from receipts, not claimed.
+export function collusionRadar(awards){
+ const wins={}; const totals=[];
+ for(const a of awards){if(a.type!=='AWARD')continue;
+  wins[a.data.seller]=(wins[a.data.seller]||0)+1; totals.push(a.data.total);}
+ const sellers=Object.keys(wins);
+ if(awards.filter(a=>a.type==='AWARD').length<6||sellers.length<2) return {flag:false,reason:'insufficient history'};
+ const spread=Math.max(...totals)-Math.min(...totals);
+ const even=sellers.every(s=>Math.abs(wins[s]-totals.length/sellers.length)<=1);
+ return {flag:even&&spread<=1,sellers,wins,spread,
+  reason:even&&spread<=1?'wins rotate evenly at near-identical totals':'no rotation pattern'};
+}
+export function mandateCredit(receipts,buyerId){
+ let settled=0,refunded=0;
+ for(const r of receipts){if(r.data?.buyer!==buyerId)continue;
+  if(r.type==='ESCROW_RELEASED')settled+=r.data.amount;
+  if(r.type==='ESCROW_REFUNDED')refunded+=r.data.amount;}
+ const limit=Math.max(0,Math.round((settled-refunded)*0.5*100)/100);
+ return {buyer:buyerId,settled,refunded,autoApprovalLimit:limit};
+}

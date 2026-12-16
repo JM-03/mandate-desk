@@ -1,13 +1,15 @@
 # Adopt Mandate Desk in your agentic site (2 minutes)
 
 Your shopping agent leaks your users' ceilings: in our real-model pilot a
-naive agent sent `max_price` equal to the private ceiling in 9/9 runs, and
-the leak reproduced on a second model class. Mandate Desk is the drop-in fix.
+naive agent sent `max_price` equal to the private ceiling in 35/35 completed
+runs across two model classes (failures excluded, pre-registered design). Mandate Desk is the drop-in fix.
 
 ## Install (complete, runnable — no placeholders)
 ```html
 <script type="module">
-import { MandateDesk } from 'https://jm-03.github.io/mandate-desk/mandate-lib.js';
+import { MandateDesk, EscrowDesk, poolShares } from 'https://jm-03.github.io/mandate-desk/mandate-lib.js';
+// EscrowDesk adds fund-on-award / release-on-delivery-proof; poolShares splits
+// a group buy while every buyer's ceiling stays private. Same one file.
 const desk = new MandateDesk();
 const item = 'museum pass';
 

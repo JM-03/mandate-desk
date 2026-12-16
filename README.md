@@ -37,7 +37,9 @@ node bridge-test.mjs # own bridge speaks nsdeploy-actions-v1, irreversible refus
 ```
 
 ## Use it in your site
-`mandate-lib.js` is the drop-in library (arbiter + peer client).
+`mandate-lib.js` is the drop-in library: arbiter, peer client, escrow-on-delivery,
+private-ceiling group pooling, seller score, collusion radar and mandate credit
+in one import. `node lib-test.mjs` proves the whole flow from that file alone.
 `SAFETY.md` states the threat model. Peers must be open/consent — Mandate
 Desk never asks closed sites to open, and never sends `max_price`.
 
