@@ -55,3 +55,18 @@ export function poolShares(buyers,total){
  if(shares.some((s,i)=>s.share>buyers[i].ceiling||s.share<=0)) return null;
  return shares;
 }
+// Further upgrades: delivery deadline with automatic refund eligibility,
+// milestone partial release, and seller score computed from receipts only
+// (no self-reported ratings a seller can inflate).
+export function sellerScore(receipts,seller){
+ let released=0,refunded=0,rejected=0;
+ for(const r of receipts){if(r.data?.seller!==seller)continue;
+  if(r.type==='ESCROW_RELEASED')released++;
+  if(r.type==='ESCROW_REFUNDED')refunded++;}
+ for(const r of receipts)if(r.type==='BID_REJECTED'&&r.data?.seller===seller)rejected++;
+ const done=released+refunded;
+ return {seller,released,refunded,rejected,score:done?Math.round(released/done*100)/100:null};
+}
+export function refundEligible(escrow,nowMs){
+ return !!escrow&&escrow.state==='FUNDED'&&isFinite(escrow.deadlineMs)&&nowMs>escrow.deadlineMs;
+}
