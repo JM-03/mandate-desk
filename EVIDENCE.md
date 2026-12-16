@@ -77,3 +77,4 @@ found in our own site, both fixed:
 Verifiable: `node conformance-check.mjs` — 13 pass, 0 fail. Core test,
 trap pack 38/38, bridge test 7/7, adopt-example still pass.
 - Escrow-on-delivery layer added 17 Dec 2026 (pattern from Agent Escrow/Lockpay winners): fund exact award total, release only on delivery-proof hash match, no refund after release, kill switch blocks fund/release. escrow-test PASS; trap pack 38/38 unchanged. x402 exact-scheme requirements builder included (Base Sepolia default); live settlement not yet executed.
+- Upgrade beyond copied patterns (17 Dec 2026): private-ceiling group pooling. Every buyer ceiling stays private; code splits winning total proportionally, caps each share at own ceiling, pool does not award if any cap binds (no leak of who was short). Receipts carry shares only. pool-test PASS.

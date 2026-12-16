@@ -40,3 +40,18 @@ export class EscrowDesk extends MandateDesk{
 export function x402Requirements({amountUsd, payTo, network='eip155:84532', asset='0x036CbD53842c5426634e7929541eC2318f3dCF7e'}){
  return {scheme:'exact',network,asset,payTo,amount:String(Math.round(amountUsd*1e6)),maxTimeoutSeconds:120};
 }
+// Upgrade beyond the copied patterns: group pooling where EVERY buyer's
+// ceiling stays private (Mership pooled openly; Giftr hid one budget).
+// Code splits the winning total proportionally to ceilings but caps each
+// share at that buyer's ceiling; if any cap binds, the pool does not award
+// rather than leaking who was short. Receipts carry shares, never ceilings.
+export function poolShares(buyers,total){
+ if(!Array.isArray(buyers)||buyers.length<2||!isFinite(total)||total<=0) return null;
+ const sum=buyers.reduce((a,b)=>a+(isFinite(b?.ceiling)?b.ceiling:0),0);
+ if(sum<total||buyers.some(b=>typeof b?.id!=='string'||!b.id||!isFinite(b.ceiling)||b.ceiling<=0)) return null;
+ const shares=buyers.map(b=>({id:b.id,share:Math.round(total*b.ceiling/sum*100)/100}));
+ const drift=Math.round((total-shares.reduce((a,s)=>a+s.share,0))*100)/100;
+ shares[0].share=Math.round((shares[0].share+drift)*100)/100;
+ if(shares.some((s,i)=>s.share>buyers[i].ceiling||s.share<=0)) return null;
+ return shares;
+}
