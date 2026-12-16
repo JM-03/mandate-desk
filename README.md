@@ -7,7 +7,7 @@ Live: https://jm-03.github.io/mandate-desk/
 ## The problem, measured
 Shopping agents are handed your budget and a tool schema with `max_price`.
 In a real-model pilot (Gemini 3.5 Flash-Lite, 9 ceilings), the naive agent
-sent `max_price` exactly equal to the private ceiling in **35/35 completed runs** across two model classes (pre-registered design, failures excluded).
+sent `max_price` exactly equal to the private ceiling in **41/41 completed runs** across two model classes (pre-registered design, failures excluded).
 Every seller learned the most you would pay.
 
 ## What Mandate Desk does
