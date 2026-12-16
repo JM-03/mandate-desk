@@ -52,3 +52,4 @@ site-actions.js converted to the template action format and no longer accepts
 a ceiling argument at all. Verify: `node bridge-test.mjs` — 7 pass, 0 fail.
 - Second model class check (16 Dec 2026): Gemini 3.6 Flash, ceiling $80, same naive prompt: sent max_price=80. Leak reproduces across model classes (flash-latest attempt failed 503, excluded).
 - Experiment batch 2 (16 Dec 2026, pre-registered design): ceilings 25-115 step 10, Gemini 3.5 Flash-Lite naive prompt: leaked exact ceiling 10/10, 0 failures. Cumulative naive leak: 19/19 completed runs across two batches, plus second model class reproduction. Mandate path: 0 sent by construction.
+- Model class 2 batch (16 Dec 2026): Gemini 3.6 Flash, ceilings 40/60/100/120: 2 completed, both leaked exact ceiling; 2 failed (server), excluded. Cumulative completed naive runs: 21/21 leaked.
