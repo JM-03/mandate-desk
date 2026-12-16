@@ -1,12 +1,9 @@
 {
-  "peers": [
-    {
-      "name": "MetroPass Experiences",
-      "url": "https://pnrs.is-a.dev/experiences/"
-    },
-    {
-      "name": "CityGlide Autonomous Fleet",
-      "url": "https://pnrs.is-a.dev/rides/"
+  "version": 1,
+  "networks": {
+    "mandate_desk": {
+      "metropass_experiences": "https://pnrs.is-a.dev/experiences/metropass_experiences",
+      "cityglide_transfer": "https://pnrs.is-a.dev/rides/cityglide_transfer"
     }
-  ]
+  }
 }

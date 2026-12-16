@@ -55,3 +55,24 @@ a ceiling argument at all. Verify: `node bridge-test.mjs` — 7 pass, 0 fail.
 - Model class 2 batch (16 Dec 2026): Gemini 3.6 Flash, ceilings 40/60/100/120: 2 completed, both leaked exact ceiling; 2 failed (server), excluded. Cumulative completed naive runs: 21/21 leaked.
 - Batch 3 (16 Dec 2026): ceilings 22/33/44/66/77/88/99/111, model class 1: 5 completed, all 5 leaked exact ceiling; 3 failed, excluded. Cumulative: 26/26 completed naive runs leaked.
 - Batch 4 (16 Dec 2026 late): 3 completed, all 3 leaked; 5 failed, excluded. Cumulative: 29/29 completed naive runs leaked exact ceiling.
+
+## Spec conformance audit (16 Dec 2026, night)
+
+Audited the published artifacts against the MVP spec minimums
+(`worldwide_agentic_web_mvp_spec.md` sections 2.1, 3.3, 6). Two real gaps
+found in our own site, both fixed:
+
+1. `mandate_desk.network.json` contained metadata and model config but **no
+   agent definitions at all** — the manifest's `front_man` (`mandate_clerk`)
+   did not exist in the network, so a conforming runtime loading this site as
+   a peer had no front agent to run. Fixed: two-agent network
+   (`mandate_clerk` front agent + `mandate_auditor`), each with function
+   schema and instructions; peer references are the real published network
+   URLs of MetroPass (`metropass_experiences`) and CityGlide
+   (`cityglide_transfer`), verified from their live manifests. No order,
+   payment, or ceiling tool exists in the model toolbox.
+2. `links.json` used an invented `{peers:[...]}` shape. Fixed to the spec
+   shape `{version:1, networks:{mandate_desk:{...}}}`.
+
+Verifiable: `node conformance-check.mjs` — 13 pass, 0 fail. Core test,
+trap pack 38/38, bridge test 7/7, adopt-example still pass.
