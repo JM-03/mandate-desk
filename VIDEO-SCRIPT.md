@@ -6,4 +6,4 @@ Screen: live site, mandate form -> consent -> sealed bids -> award -> ticket car
 4. "Five bids arrive. One is over my ceiling and is rejected, but the seller never learns my ceiling."
 5. "The cheapest valid bid wins, thirty-five dollars. A human approves before any booking."
 6. "Payment sits in escrow and is released only when delivery proof matches."
-7. "Every step is a hash-chained receipt anyone can verify. Naive agents leaked the exact ceiling in forty-six of forty-six measured runs. Mandate Desk sends none."
+7. "Every step is a hash-chained receipt anyone can verify. Naive agents leaked the exact ceiling in forty-nine of forty-nine measured runs. Mandate Desk sends none."
