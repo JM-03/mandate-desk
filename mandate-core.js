@@ -14,9 +14,15 @@ export class MandateDesk{
  async sealBid(seller,price,nonce,fees=0,scope=''){return{seller,commit:await sha256(JSON.stringify([seller,price,fees,scope,nonce]))}}
  async decide(mandate,bids){
   if(this.stopped) return this.receipt('BLOCKED',{reason:'kill switch latched',epoch:this.epoch});
-  // Mandate gate: a NaN/Infinity/missing ceiling must never award.
-  if(!mandate||typeof mandate.id!=='string'||!mandate.id||typeof mandate.item!=='string'||!mandate.item||typeof mandate.ceiling!=='number'||!Number.isFinite(mandate.ceiling)||mandate.ceiling<=0||!Array.isArray(bids))
+  // Snapshot mandate fields exactly once: a getter that mutates ceiling
+  // between the gate check and the comparison must not raise the ceiling.
+  const mId=mandate?.id,mItem=mandate?.item,mCeiling=mandate?.ceiling,mAllow=mandate?.allowlist;
+  // Mandate gate: a NaN/Infinity/missing ceiling must never award, and the
+  // roster must be a non-empty array of seller names — a missing roster
+  // used to award to anyone, a string roster matched by substring.
+  if(typeof mId!=='string'||!mId||typeof mItem!=='string'||!mItem||typeof mCeiling!=='number'||!Number.isFinite(mCeiling)||mCeiling<=0||!Array.isArray(bids)||!Array.isArray(mAllow)||!mAllow.length||!mAllow.every(x=>typeof x==='string'&&x))
     return this.receipt('NO_AWARD',{reason:'invalid mandate'});
+  mandate={id:mId,item:mItem,ceiling:mCeiling,allowlist:[...mAllow]};
   // Exactly-once per mandate, checked before any bid is evaluated so a
   // second run cannot be used to probe the ceiling either.
   if(this.seen.has(mandate.id)) return this.receipt('DUPLICATE_BLOCKED',{mandate:mandate.id});
@@ -26,13 +32,14 @@ export class MandateDesk{
     // positive prices and cent-precise non-negative fees may enter.
     // Every rejection carries the same generic reason: distinct reasons
     // (over-ceiling vs not-in-roster) would be a ceiling-probing oracle.
-    const fees=b?.fees??0;
-    if(!b||typeof b!=='object'||typeof b.seller!=='string'||!b.seller||b.seller!==b.seller.trim()||!isCentAmount(b.price)||b.price<0.01||!isCentAmount(fees)||fees<0||typeof b.nonce!=='string'||!b.nonce||typeof b.commit!=='string'){await this.receipt('BID_REJECTED',{seller:String(b?.seller),reason:'rejected'});continue}
-    if(await sha256(JSON.stringify([b.seller,b.price,fees,mandate.item,b.nonce]))!==b.commit){await this.receipt('BID_REJECTED',{seller:b.seller,reason:'rejected'});continue}
-    const total=Math.round((b.price+fees)*100)/100;
-    if(total>mandate.ceiling){await this.receipt('BID_REJECTED',{seller:b.seller,reason:'rejected'});continue}
-    if(mandate.allowlist && !mandate.allowlist.includes(b.seller)){await this.receipt('BID_REJECTED',{seller:b.seller,reason:'rejected'});continue}
-    valid.push({...b,total});
+    // Snapshot bid fields exactly once for the same getter reason.
+    const seller=b?.seller,price=b?.price,fees=b?.fees??0,nonce=b?.nonce,commit=b?.commit;
+    if(!b||typeof b!=='object'||typeof seller!=='string'||!seller||seller!==seller.trim()||!isCentAmount(price)||price<0.01||!isCentAmount(fees)||fees<0||typeof nonce!=='string'||!nonce||typeof commit!=='string'){await this.receipt('BID_REJECTED',{seller:String(seller),reason:'rejected'});continue}
+    if(await sha256(JSON.stringify([seller,price,fees,mandate.item,nonce]))!==commit){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
+    const total=Math.round((price+fees)*100)/100;
+    if(total>mandate.ceiling){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
+    if(!mandate.allowlist.includes(seller)){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
+    valid.push({seller,price,fees,nonce,commit,total});
   }
   if(!valid.length) return this.receipt('NO_AWARD',{item:mandate.item});
   valid.sort((a,b)=>a.total-b.total);

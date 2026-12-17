@@ -3,7 +3,7 @@ import {sha256} from './mandate-core.js';
 const d=new EscrowDesk();
 const bid={seller:'shop-a',price:35,fees:0,nonce:'n1'};
 bid.commit=(await d.sealBid(bid.seller,bid.price,bid.nonce,0,'museum pass')).commit;
-const award=await d.decide({id:'m1',item:'museum pass',ceiling:80},[bid]);
+const award=await d.decide({id:'m1',item:'museum pass',ceiling:80,allowlist:['shop-a']},[bid]);
 console.assert(award.type==='AWARD','award');
 const bad=await d.fund(award,34); console.assert(bad.type==='ESCROW_REJECTED','amount mismatch rejected');
 const funded=await d.fund(award,35); console.assert(funded.type==='ESCROW_FUNDED','funded');

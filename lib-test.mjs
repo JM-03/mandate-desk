@@ -5,7 +5,7 @@ const desk=new EscrowDesk();
 const item='San Francisco museum pass';
 const seal=async(seller,price,nonce)=>({seller,price,fees:0,nonce,commit:(await desk.sealBid(seller,price,nonce,0,item)).commit});
 const bids=[await seal('MetroPass',35,'n1'),await seal('CityGlide',108,'n2')];
-const award=await desk.decide({id:'lib-1',item,ceiling:80},bids);
+const award=await desk.decide({id:'lib-1',item,ceiling:80,allowlist:['MetroPass','CityGlide']},bids);
 console.assert(award.type==='AWARD'&&award.data.seller==='MetroPass'&&award.data.total===35,'award');
 const funded=await desk.fund(award,35);
 console.assert(funded.type==='ESCROW_FUNDED','fund');

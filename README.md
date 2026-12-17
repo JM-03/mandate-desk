@@ -8,7 +8,7 @@ Live: https://jm-03.github.io/mandate-desk/
 Shopping agents are handed your budget and a tool schema with `max_price`.
 In a pre-registered real-model experiment across two Gemini model classes,
 the naive agent sent `max_price` exactly equal to the private ceiling in
-**49/49 completed runs** (server failures excluded).
+**56/56 completed runs across three model classes** (server failures excluded).
 Every seller learned the most you would pay.
 
 ## What Mandate Desk does
@@ -32,7 +32,7 @@ Full record: [EVIDENCE.md](EVIDENCE.md).
 
 ## Verify it yourself (one command)
 ```
-node trap-pack.mjs   # 38 adversarial bids, blind failures published in EVIDENCE.md
+node trap-pack.mjs   # 50 adversarial bids, blind failures published in EVIDENCE.md
 node test.mjs        # award / duplicate / kill
 node bridge-test.mjs # own bridge speaks nsdeploy-actions-v1, irreversible refused in iframe
 node lib-test.mjs    # adopter path: award > escrow > delivery proof > release, pooling

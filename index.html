@@ -124,7 +124,7 @@ const row=t=>`<div class="bid"><div>${t}</div></div>`;
 document.getElementById('escrowRun').onclick=async()=>{
  const desk=new EscrowDesk(),item='San Francisco museum pass';
  const seal=async(seller,price,nonce)=>({seller,price,fees:0,nonce,commit:(await desk.sealBid(seller,price,nonce,0,item)).commit});
- const award=await desk.decide({id:crypto.randomUUID(),item,ceiling:80},[await seal('MetroPass',35,'demo-1'),await seal('CityGlide',108,'demo-2')]);
+ const award=await desk.decide({id:crypto.randomUUID(),item,ceiling:80,allowlist:['MetroPass','CityGlide']},[await seal('MetroPass',35,'demo-1'),await seal('CityGlide',108,'demo-2')]);
  const funded=await desk.fund(award,35);
  const early=await desk.release(funded.data.id,'whatever');
  const proof='ticket:EXP-SF-02:guest';

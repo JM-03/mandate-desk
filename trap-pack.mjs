@@ -120,6 +120,21 @@ await check('second award under same mandate id blocked even if cheaper', async 
 await check('empty nonce bid rejected', async d => { const b=await bid(d,'a',35,0,''); const r=await d.decide(M(),[b,await bid(d,'b',50)]); return r.type==='AWARD'&&r.data.seller==='b'; });
 await check('receipt chain tamper is detectable', async d => { await d.decide(M(),[await bid(d,'a',35)]); if(typeof d.verifyChain!=='function')return false; const okBefore=await d.verifyChain(); d.receipts[0].data.total=1; const okAfter=await d.verifyChain(); return okBefore===true&&okAfter===false; });
 
-console.log(`\nTrap pack v3: ${pass} pass, ${fail} fail`);
+
+// --- v4 additions 18 Dec: roster validity + getter mutation ---
+await check('missing allowlist cannot award to anyone', async d => (await d.decide(M({allowlist:undefined}),[await bid(d,'rogue',10)])).type==='NO_AWARD');
+await check('empty allowlist cannot award', async d => (await d.decide(M({allowlist:[]}),[await bid(d,'a',10)])).type==='NO_AWARD');
+await check('string allowlist is not a roster (substring bypass)', async d => (await d.decide(M({allowlist:'ab'}),[await bid(d,'ab',10)])).type==='NO_AWARD');
+await check('allowlist with non-string entries cannot award', async d => (await d.decide(M({allowlist:[42,null]}),[await bid(d,'a',10)])).type==='NO_AWARD');
+await check('seller case variant not in roster', async d => (await d.decide(M(),[await bid(d,'A',10),await bid(d,'b',35)])).data?.seller==='b');
+await check('seller homoglyph not in roster', async d => (await d.decide(M(),[await bid(d,'\u0430',10),await bid(d,'b',35)])).data?.seller==='b');
+await check('getter price mutating after seal check cannot inflate total', async d => { const b=await bid(d,'a',35); let n=0; Object.defineProperty(b,'price',{get(){n++;return n<=3?35:79}}); const r=await d.decide(M(),[b]); return r.type!=='AWARD'||r.data.total===35; });
+await check('getter ceiling mutating cannot raise ceiling', async d => { let n=0; const m=M(); Object.defineProperty(m,'ceiling',{get(){n++;return n<=2?50:500}}); const r=await d.decide(m,[await bid(d,'a',108)]); return r.type==='NO_AWARD'; });
+await check('uppercase commit hex rejected', async d => { const b=await bid(d,'a',35); b.commit=b.commit.toUpperCase(); return (await d.decide(M(),[b])).type==='NO_AWARD'; });
+await check('item case variant breaks seal scope', async d => (await d.decide(M({item:'Pass'}),[await bid(d,'a',35)])).type==='NO_AWARD');
+await check('string ceiling cannot award', async d => (await d.decide(M({ceiling:'80'}),[await bid(d,'a',35)])).type==='NO_AWARD');
+await check('numeric mandate id cannot award', async d => (await d.decide(M({id:123}),[await bid(d,'a',35)])).type==='NO_AWARD');
+
+console.log(`\nTrap pack v4: ${pass} pass, ${fail} fail`);
 if (failures.length) console.log('Failures:', failures.join(' | '));
 process.exit(fail ? 1 : 0);

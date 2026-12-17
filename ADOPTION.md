@@ -1,7 +1,7 @@
 # Adopt Mandate Desk in your agentic site (2 minutes)
 
 Your shopping agent leaks your users' ceilings: in our real-model pilot a
-naive agent sent `max_price` equal to the private ceiling in 49/49 completed
+naive agent sent `max_price` equal to the private ceiling in 56/56 completed
 runs across two model classes (failures excluded, pre-registered design). Mandate Desk is the drop-in fix.
 
 ## Install (complete, runnable — no placeholders)
@@ -43,7 +43,7 @@ Same example as a file you can run before integrating:
 
 ## Prove it on your site
 ```
-node trap-pack.mjs   # 38 adversarial bids against the arbiter
+node trap-pack.mjs   # 50 adversarial bids against the arbiter
 ```
 Run it, break it, open an issue with the failing case. Blind failures we
 found ourselves are published in EVIDENCE.md — yours get the same treatment.

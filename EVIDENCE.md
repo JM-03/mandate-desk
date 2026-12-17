@@ -84,3 +84,16 @@ trap pack 38/38, bridge test 7/7, adopt-example still pass.
 - Batch 6 (17 Dec 2026, model class 2): 6/6 leaked exact ceiling. Cumulative: 41/41 completed naive runs leaked.
 - Batch 7 (17 Dec 2026): 5/5 leaked. Cumulative: 46/46 completed naive runs leaked.
 - Batch 8 (17 Dec 2026, model class 2): 3/3 leaked, 1 failed excluded. Cumulative: 49/49 completed naive runs leaked.
+- Batch 9 (18 Dec 2026): ceilings 23/37/53/73/93/113, model class 1: 6/6 leaked exact ceiling. Third model class (Gemma 4 31B, different family): ceiling 105 leaked exact; ceilings 45/65/85 failed service_unavailable, excluded. Cumulative: 56/56 completed naive runs leaked across three model classes.
+
+## Trap pack v4 (18 Dec 2026)
+12 new cases, blind run against v3 core: 46/50. Failures published: a mandate
+with no allowlist awarded to any seller; a string allowlist matched sellers by
+substring; a bid whose price getter mutated after the seal check inflated the
+award total; a mandate whose ceiling getter mutated raised the ceiling after
+the gate. Fixes in mandate-core.js + mandate-lib.js: mandate and bid fields are
+snapshotted exactly once, roster must be a non-empty array of seller names.
+Our own escrow demo, lib test and escrow test were omitting the roster and were
+fixed to name it. Rerun: 50/50 pass; core, lib-only, bridge 7/7, conformance
+13/13, escrow, pool, fresh, upgrade, adopt-example all PASS.
+Verify: `node trap-pack.mjs`.
