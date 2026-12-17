@@ -113,4 +113,34 @@ $('run').onclick=async()=>{
 };
 $('kill').onclick=async()=>{desk.kill();await desk.receipt('KILL',{latched:true});log(desk.receipts)};
 $('reset').onclick=()=>location.reload();
-</script><section><h2>Escrow-on-delivery</h2><p>After award, funds sit in escrow and release only when the delivery proof hash matches. Seller score, buyer mandate credit, private-ceiling group pooling and collusion radar are computed from the receipt chain. Settlement rail: x402 exact scheme, executed on Base Sepolia testnet (tx a6229768…), no real money.</p></section></body></html>
+</script><section class="wrap" style="padding-top:0"><div class="card"><h2>2 · Try escrow + private pooling (no peers, no real money)</h2>
+<p class="small">Same library code adopters import. Escrow releases only when the delivery-proof hash matches; pooling splits a group buy while every ceiling stays private, and refuses to award if any share would exceed a private ceiling. Settlement rail: x402 exact scheme, executed on Base Sepolia testnet (tx a6229768…), no real money.</p>
+<div class="row"><button class="primary" id="escrowRun">Run escrow demo</button><button class="ghost" id="poolRun">Run pooling demo</button></div>
+<div id="escrowOut" class="small" style="margin-top:14px">Not run yet.</div></div></section>
+<script type="module">
+import {EscrowDesk,poolShares,sha256} from './mandate-lib.js';
+const out=document.getElementById('escrowOut');
+const row=t=>`<div class="bid"><div>${t}</div></div>`;
+document.getElementById('escrowRun').onclick=async()=>{
+ const desk=new EscrowDesk(),item='San Francisco museum pass';
+ const seal=async(seller,price,nonce)=>({seller,price,fees:0,nonce,commit:(await desk.sealBid(seller,price,nonce,0,item)).commit});
+ const award=await desk.decide({id:crypto.randomUUID(),item,ceiling:80},[await seal('MetroPass',35,'demo-1'),await seal('CityGlide',108,'demo-2')]);
+ const funded=await desk.fund(award,35);
+ const early=await desk.release(funded.data.id,'whatever');
+ const proof='ticket:EXP-SF-02:guest';
+ await desk.deliver(funded.data.id,proof);
+ const wrong=await desk.release(funded.data.id,await sha256('forged-proof'));
+ const released=await desk.release(funded.data.id,await sha256(proof));
+ out.innerHTML=[`Award: <b>${award.data.seller} $${award.data.total}</b> — $108 bid rejected, $80 ceiling never sent`,
+ `Escrow funded: <b>$35 held</b>, release only on delivery proof`,
+ `Release before delivery: <b>${early.type}</b>`,
+ `Release with forged proof: <b>${wrong.type}</b>`,
+ `Release with matching proof hash: <b class="ok">${released.type}</b> · receipt chain ${await desk.verifyChain()?'verified':'FAILED'}`].map(row).join('');
+};
+document.getElementById('poolRun').onclick=()=>{
+ const ok=poolShares([{id:'Buyer A',ceiling:50},{id:'Buyer B',ceiling:30}],64);
+ const no=poolShares([{id:'Buyer A',ceiling:50},{id:'Buyer B',ceiling:30}],90);
+ out.innerHTML=[`Group total $64, ceilings private: shares <b>${ok.map(s=>s.id+' $'+s.share).join(' · ')}</b> — neither ceiling revealed`,
+ `Group total $90 vs private pool $80: <b>${no===null?'NO AWARD':'AWARD'}</b> — nobody learns who was short`].map(row).join('');
+};
+</script></body></html>
