@@ -82,3 +82,4 @@ trap pack 38/38, bridge test 7/7, adopt-example still pass.
 - Batch 5 (17 Dec 2026): 6/6 leaked exact ceiling. Cumulative: 35/35 completed naive runs leaked.
 - x402 testnet settlement executed 17 Dec 2026: 20 test USDC from Circle faucet, facilitator verify isValid=true, self-settled transferWithAuthorization 0.01 USDC on Base Sepolia, tx 0xa6229768de353cf377c50ca4b78e8cd9820975c83876d827f3a9501e3ce7af6f status 0x1. Facilitator settle reverted repeatedly despite local simulation passing; self-settle used 0.005 test ETH from Zalalena faucet. No real money.
 - Batch 6 (17 Dec 2026, model class 2): 6/6 leaked exact ceiling. Cumulative: 41/41 completed naive runs leaked.
+- Batch 7 (17 Dec 2026): 5/5 leaked. Cumulative: 46/46 completed naive runs leaked.
