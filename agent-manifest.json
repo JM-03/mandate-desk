@@ -35,7 +35,7 @@
   },
   "actions": {
     "version": 1,
-    "module": "./site-actions.js",
+    "module": "./bridge/bridge-actions.js",
     "bridge": "./bridge/action-bridge.html",
     "agentTools": [
       "website_create_mandate",
