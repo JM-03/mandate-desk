@@ -97,3 +97,13 @@ Our own escrow demo, lib test and escrow test were omitting the roster and were
 fixed to name it. Rerun: 50/50 pass; core, lib-only, bridge 7/7, conformance
 13/13, escrow, pool, fresh, upgrade, adopt-example all PASS.
 Verify: `node trap-pack.mjs`.
+- Open Stall interop executed 18 Dec 2026: owner (Ghettosaint) consented on
+  issue Ghettosaint/open-stall#1 and offered to link the result from his repo.
+  Three independent shop origins (Harbor Goods, Linen and Clay, North Loom)
+  added as sealed-bid sellers; search_products called with {query:""} and
+  max_price deliberately omitted, ceiling never sent. Live run on the public
+  site, ceiling $80 private: 20 sealed bids from 5 peers (MetroPass, Harbor,
+  Linen, North, CityGlide), no peer errors. Award: Linen tea towel $12.
+  Wool throw $89 and CityGlide SUV $108 rejected over the private ceiling.
+  Approve button opens the cart on the shop's own origin; nothing was bought.
+  Products are the shops' demo catalog, nothing ships — stated by the owner.
