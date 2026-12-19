@@ -136,3 +136,12 @@ amount/payTo validation. Rerun: 60/60; all other tests PASS.
   100/100 completed naive runs leaked the exact ceiling across three model
   classes and two tool schemas; mandate path leaks 0 by construction.**
   Failures excluded per pre-registration are listed per batch above.
+
+## Escrow digital-good delivery (19 Dec 2026)
+`node escrow-delivery.mjs`: award $14 for the trap-pack report, escrow
+funded, the actual EVIDENCE.md bytes delivered (11,754 bytes, proof hash
+e6b1210049e49e8c…), release with a wrong proof rejected, release with the
+matching proof succeeded, receipt chain valid. Demo checkout on Open
+Stall's Linen and Clay re-run the same night reached guest checkout but
+the shop has no payment method enabled, so no order record exists yet;
+owner asked to enable cash-on-delivery/check payments for a demo order.
