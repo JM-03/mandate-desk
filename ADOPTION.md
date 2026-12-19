@@ -47,3 +47,9 @@ node trap-pack.mjs   # 60 adversarial bids against the arbiter
 ```
 Run it, break it, open an issue with the failing case. Blind failures we
 found ourselves are published in EVIDENCE.md — yours get the same treatment.
+
+## MCP server
+Any MCP client can run the arbiter locally, no dependencies:
+`node mcp-server.mjs` (stdio JSON-RPC). Tools: `sealed_bid_auction`
+(item, ceiling, roster, bids — ceiling stays in your process, never in
+receipts) and `verify_receipts`.
