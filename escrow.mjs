@@ -6,14 +6,19 @@ export class EscrowDesk extends MandateDesk{
  constructor(){super();this.escrows=new Map()}
  async fund(award, amount){
   if(this.stopped) return this.receipt('ESCROW_BLOCKED',{reason:'kill switch latched'});
-  if(!award||award.type!=='AWARD'||!isFinite(amount)||amount<=0||amount!==award.data.total)
+  // Award must be a receipt this desk actually issued: a forged AWARD
+  // object, or another desk's award, must never fund escrow.
+  const issued=award&&this.receipts.find(r=>r.hash===award.hash&&r.type==='AWARD');
+  if(!issued||!isFinite(amount)||amount<=0||amount!==issued.data.total)
     return this.receipt('ESCROW_REJECTED',{reason:'amount must equal award total'});
+  award=issued;
   const id=award.hash.slice(0,16);
   if(this.escrows.has(id)) return this.receipt('ESCROW_DUPLICATE',{id});
   this.escrows.set(id,{id,seller:award.data.seller,item:award.data.item,amount,state:'FUNDED'});
   return this.receipt('ESCROW_FUNDED',{id,seller:award.data.seller,amount,release:'on-delivery-proof'});
  }
  async deliver(id, proof){
+  if(this.stopped) return this.receipt('DELIVERY_REJECTED',{id:String(id),reason:'kill switch latched'});
   const e=this.escrows.get(id);
   if(!e||e.state!=='FUNDED'||typeof proof!=='string'||!proof)
     return this.receipt('DELIVERY_REJECTED',{id:String(id),reason:'rejected'});
@@ -30,7 +35,7 @@ export class EscrowDesk extends MandateDesk{
  }
  async refund(id){
   const e=this.escrows.get(id);
-  if(!e||e.state==='RELEASED'||e.state==='REFUNDED')
+  if(!e||e.state!=='FUNDED')
     return this.receipt('REFUND_REJECTED',{id:String(id),reason:'rejected'});
   e.state='REFUNDED';
   return this.receipt('ESCROW_REFUNDED',{id,amount:e.amount});
@@ -38,6 +43,7 @@ export class EscrowDesk extends MandateDesk{
 }
 // x402 payment requirements for the winning amount (exact scheme).
 export function x402Requirements({amountUsd, payTo, network='eip155:84532', asset='0x036CbD53842c5426634e7929541eC2318f3dCF7e'}){
+ if(!isFinite(amountUsd)||amountUsd<=0||Math.abs(amountUsd*100-Math.round(amountUsd*100))>1e-9||typeof payTo!=='string'||!payTo) return null;
  return {scheme:'exact',network,asset,payTo,amount:String(Math.round(amountUsd*1e6)),maxTimeoutSeconds:120};
 }
 // Upgrade beyond the copied patterns: group pooling where EVERY buyer's
@@ -46,7 +52,8 @@ export function x402Requirements({amountUsd, payTo, network='eip155:84532', asse
 // share at that buyer's ceiling; if any cap binds, the pool does not award
 // rather than leaking who was short. Receipts carry shares, never ceilings.
 export function poolShares(buyers,total){
- if(!Array.isArray(buyers)||buyers.length<2||!isFinite(total)||total<=0) return null;
+ if(!Array.isArray(buyers)||buyers.length<2||!isFinite(total)||total<=0||Math.abs(total*100-Math.round(total*100))>1e-9) return null;
+ if(new Set(buyers.map(b=>b?.id)).size!==buyers.length) return null;
  const sum=buyers.reduce((a,b)=>a+(isFinite(b?.ceiling)?b.ceiling:0),0);
  if(sum<total||buyers.some(b=>typeof b?.id!=='string'||!b.id||!isFinite(b.ceiling)||b.ceiling<=0)) return null;
  const shares=buyers.map(b=>({id:b.id,share:Math.round(total*b.ceiling/sum*100)/100}));

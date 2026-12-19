@@ -32,7 +32,7 @@ Full record: [EVIDENCE.md](EVIDENCE.md).
 
 ## Verify it yourself (one command)
 ```
-node trap-pack.mjs   # 50 adversarial bids, blind failures published in EVIDENCE.md
+node trap-pack.mjs   # 60 adversarial bids, blind failures published in EVIDENCE.md
 node test.mjs        # award / duplicate / kill
 node bridge-test.mjs # own bridge speaks nsdeploy-actions-v1, irreversible refused in iframe
 node lib-test.mjs    # adopter path: award > escrow > delivery proof > release, pooling

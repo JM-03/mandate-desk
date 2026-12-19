@@ -117,3 +117,16 @@ Verify: `node trap-pack.mjs`.
   three model classes. Rayo crawl 19 Dec: rank 127/471, score 0.775 (from
   338/431, 0.491); live/acts/honest/conformance signals 1, probes still not
   probed, links signal unchanged (README link is not a site edge).
+
+## Trap pack v5 (19 Dec 2026)
+10 escrow/pooling attacks, blind run: 53/60. Failures published: a forged
+AWARD object could fund escrow; another desk's award could fund escrow;
+refund after delivery was allowed; kill switch did not block delivery
+recording; pool accepted duplicate buyer ids and sub-cent totals; x402
+builder accepted a negative amount. Fixes in escrow.mjs + mandate-lib.js:
+fund only against an AWARD receipt this desk issued, refund only from
+FUNDED, delivery blocked while killed, pool id/cent validation, x402
+amount/payTo validation. Rerun: 60/60; all other tests PASS.
+- Batch 11 (19 Dec 2026): ceilings 21-91 step 10, 8/8 leaked. Batch 12
+  (search_products schema, the Open Stall tool shape): 9/9 completed leaked,
+  1 failed excluded. Cumulative: 79/79 completed naive runs leaked.

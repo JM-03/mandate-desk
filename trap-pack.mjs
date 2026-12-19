@@ -3,6 +3,7 @@
 // Every case is a seller (or a broken peer) trying to make the buyer
 // overspend, leak, double-award, or award to the wrong party.
 import { MandateDesk } from './mandate-core.js';
+import { EscrowDesk, poolShares, x402Requirements } from './mandate-lib.js';
 
 let pass = 0, fail = 0; const failures = [];
 async function bid(d, seller, price, fees = 0, nonce = 'n-' + seller + '-' + price, scope = 'pass') {
@@ -135,6 +136,20 @@ await check('item case variant breaks seal scope', async d => (await d.decide(M(
 await check('string ceiling cannot award', async d => (await d.decide(M({ceiling:'80'}),[await bid(d,'a',35)])).type==='NO_AWARD');
 await check('numeric mandate id cannot award', async d => (await d.decide(M({id:123}),[await bid(d,'a',35)])).type==='NO_AWARD');
 
-console.log(`\nTrap pack v4: ${pass} pass, ${fail} fail`);
+
+// --- v5 additions 19 Dec: escrow + pooling attacks ---
+async function awarded(d){const b=await bid(d,'a',35);return d.decide(M(),[b]);}
+await check('forged award object cannot fund escrow', async d => { const e=new EscrowDesk(); const fake={type:'AWARD',hash:'f'.repeat(64),data:{seller:'evil',item:'pass',total:35}}; return (await e.fund(fake,35)).type==='ESCROW_REJECTED'; });
+await check('award from another desk cannot fund escrow', async d => { const other=new EscrowDesk(); const award=await awarded(other); const e=new EscrowDesk(); return (await e.fund(award,35)).type==='ESCROW_REJECTED'; });
+await check('refund after delivery rejected', async d => { const e=new EscrowDesk(); const award=await awarded(e); const f=await e.fund(award,35); await e.deliver(f.data.id,'proof-1'); return (await e.refund(f.data.id)).type==='REFUND_REJECTED'; });
+await check('double release rejected', async d => { const e=new EscrowDesk(); const award=await awarded(e); const f=await e.fund(award,35); await e.deliver(f.data.id,'proof-1'); const {sha256}=await import('./mandate-core.js'); const h=await sha256('proof-1'); const r1=await e.release(f.data.id,h); const r2=await e.release(f.data.id,h); return r1.type==='ESCROW_RELEASED'&&r2.type==='RELEASE_REJECTED'; });
+await check('deliver after refund rejected', async d => { const e=new EscrowDesk(); const award=await awarded(e); const f=await e.fund(award,35); await e.refund(f.data.id); return (await e.deliver(f.data.id,'proof-1')).type==='DELIVERY_REJECTED'; });
+await check('kill switch blocks delivery recording', async d => { const e=new EscrowDesk(); const award=await awarded(e); const f=await e.fund(award,35); e.kill(); return (await e.deliver(f.data.id,'proof-1')).type!=='DELIVERED'; });
+await check('pool duplicate buyer ids rejected', async d => poolShares([{id:'x',ceiling:50},{id:'x',ceiling:50}],40)===null);
+await check('pool sub-cent total rejected', async d => poolShares([{id:'x',ceiling:50},{id:'y',ceiling:50}],10.005)===null);
+await check('pool shares never exceed any ceiling (drift case)', async d => { const s=poolShares([{id:'x',ceiling:0.01},{id:'y',ceiling:100}],50); return s===null||s.every((v,i)=>v.share<=[0.01,100][i]); });
+await check('x402 negative amount rejected', async d => { try{const r=x402Requirements({amountUsd:-5,payTo:'0x0'});return r===null||Number(r.amount)>0;}catch{return true;} });
+
+console.log(`\nTrap pack v5: ${pass} pass, ${fail} fail`);
 if (failures.length) console.log('Failures:', failures.join(' | '));
 process.exit(fail ? 1 : 0);

@@ -43,7 +43,7 @@ Same example as a file you can run before integrating:
 
 ## Prove it on your site
 ```
-node trap-pack.mjs   # 50 adversarial bids against the arbiter
+node trap-pack.mjs   # 60 adversarial bids against the arbiter
 ```
 Run it, break it, open an issue with the failing case. Blind failures we
 found ourselves are published in EVIDENCE.md — yours get the same treatment.
