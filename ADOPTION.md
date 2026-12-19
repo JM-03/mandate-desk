@@ -1,7 +1,7 @@
 # Adopt Mandate Desk in your agentic site (2 minutes)
 
 Your shopping agent leaks your users' ceilings: in our real-model pilot a
-naive agent sent `max_price` equal to the private ceiling in 56/56 completed
+naive agent sent `max_price` equal to the private ceiling in 62/62 completed
 runs across two model classes (failures excluded, pre-registered design). Mandate Desk is the drop-in fix.
 
 ## Install (complete, runnable — no placeholders)

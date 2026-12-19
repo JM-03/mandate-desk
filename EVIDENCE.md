@@ -112,3 +112,8 @@ Verify: `node trap-pack.mjs`.
   77-80), the owner mentions the interop test in his own Devpost submission,
   and the three shops stay up through judging. First external inbound link;
   library adoption itself is still zero — the two are not the same claim.
+- Batch 10 (19 Dec 2026, model class 2): ceilings 27/47/67/87/97/117, 6/6
+  leaked exact ceiling. Cumulative: 62/62 completed naive runs leaked across
+  three model classes. Rayo crawl 19 Dec: rank 127/471, score 0.775 (from
+  338/431, 0.491); live/acts/honest/conformance signals 1, probes still not
+  probed, links signal unchanged (README link is not a site edge).
