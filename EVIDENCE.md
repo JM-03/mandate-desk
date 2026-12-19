@@ -107,3 +107,8 @@ Verify: `node trap-pack.mjs`.
   Wool throw $89 and CityGlide SUV $108 rejected over the private ceiling.
   Approve button opens the cart on the shop's own origin; nothing was bought.
   Products are the shops' demo catalog, nothing ships — stated by the owner.
+- Inbound link received 19 Dec 2026: Open Stall README now links Mandate Desk
+  and this evidence file (github.com/Ghettosaint/open-stall, README lines
+  77-80), the owner mentions the interop test in his own Devpost submission,
+  and the three shops stay up through judging. First external inbound link;
+  library adoption itself is still zero — the two are not the same claim.
