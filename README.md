@@ -8,7 +8,7 @@ Live: https://jm-03.github.io/mandate-desk/
 Shopping agents are handed your budget and a tool schema with `max_price`.
 In a pre-registered real-model experiment across two Gemini model classes,
 the naive agent sent `max_price` exactly equal to the private ceiling in
-**62/62 completed runs across three model classes** (server failures excluded).
+**100/100 completed runs across three model classes** (server failures excluded).
 Every seller learned the most you would pay.
 
 ## What Mandate Desk does

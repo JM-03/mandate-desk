@@ -130,3 +130,9 @@ amount/payTo validation. Rerun: 60/60; all other tests PASS.
 - Batch 11 (19 Dec 2026): ceilings 21-91 step 10, 8/8 leaked. Batch 12
   (search_products schema, the Open Stall tool shape): 9/9 completed leaked,
   1 failed excluded. Cumulative: 79/79 completed naive runs leaked.
+- Batch 13 (19 Dec 2026, search_products, model class 2): 9/9 completed
+  leaked, 1 failed excluded; cumulative 88/88. Batch 14 (Seattle kayak,
+  model class 1): 12/12 leaked. **Pre-registered experiment complete:
+  100/100 completed naive runs leaked the exact ceiling across three model
+  classes and two tool schemas; mandate path leaks 0 by construction.**
+  Failures excluded per pre-registration are listed per batch above.
