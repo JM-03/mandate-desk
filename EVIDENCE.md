@@ -145,3 +145,23 @@ matching proof succeeded, receipt chain valid. Demo checkout on Open
 Stall's Linen and Clay re-run the same night reached guest checkout but
 the shop has no payment method enabled, so no order record exists yet;
 owner asked to enable cash-on-delivery/check payments for a demo order.
+
+## Firm Offer interop (21 Dec 2026)
+Second external party, first inbound reply: kovalov (Firm Offer) answered
+discussion cognizant-ai-labs/agentic-web#242 on 20 Dec 2026 22:39 WIB,
+offered his two signing shops for the sealed-bid test, and said he will
+link the result from the Firm Offer README. Executed the same night
+(21 Dec 2026 ~04:07 WIB, `node firm-offer-interop.mjs`, read-only
+find_items / request_offer / get_offer equivalents): Halo H3 to Kyiv,
+private ceiling EUR 150 never sent (request bodies were exactly
+{item_id, city}, no max_price). Volta Audio signed EUR 149
+(ref YXF6AW5D, delivery by 2026-12-21), Northbeam Electronics signed
+EUR 145 (ref 3KPA3KYA, delivery by 2026-12-23); both Ed25519
+signatures verified against each shop's own
+/.well-known/firm-offer-key.json before the signed prices entered the
+decision as typed facts. Sealed-bid award: Northbeam Electronics,
+EUR 145, human approval required, receipt chain valid. Nothing was
+bought, no payment, no stock changed; the shops are demo shops with
+synthetic data, stated by the owner. Library adoption is still zero —
+this is a second consented interop test plus a promised inbound link,
+not adoption.
