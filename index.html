@@ -63,6 +63,8 @@ footer a{color:var(--accent);text-decoration:none}
 <div class="grid" id="run-section">
 <section class="card"><h2>1 · Create mandate</h2>
 <label for="item">What should the agent find?</label><input id="item" value="San Francisco museum pass">
+<div class="row" style="margin:8px 0 2px"><button class="ghost preset" data-item="San Francisco museum pass" data-city="San Francisco" data-ceiling="80">Museum pass</button><button class="ghost preset" data-item="linen towel" data-city="San Francisco" data-ceiling="80">Linen towel</button><button class="ghost preset" data-item="airport transfer" data-city="San Francisco" data-ceiling="80">Airport transfer</button></div>
+<p class="small" id="routeNote">Only peers that sell this kind of thing are contacted — a museum mandate never asks ride or linen shops to bid.</p>
 <label for="city">City</label><input id="city" value="San Francisco">
 <label for="ceiling">Private ceiling (USD) — never sent to peers</label><input id="ceiling" type="number" value="80">
 <div class="row"><button class="primary" id="run">Request sealed bids</button><button class="danger" id="kill">Kill switch</button><button class="ghost" id="reset">Reset</button></div>
@@ -127,14 +129,17 @@ $('run').onclick=async()=>{
     bids.push({...s,price:b.price,fees:0,nonce,title:b.title,ref:b.id});shown.push(b);}
   }catch(e){notes.push({peer:PEERS[peerIdx].name,error:String(e.message||e)})}
  };
- // MetroPass: deliberately NO max_price — that field is how ceilings leak.
- await collect(0,'search_experiences',{city:$('city').value,category:'all'},'search_experiences {city, category:"all"}');
- // Open Stall shops (owner consented to this interop test 18 Dec 2026):
- // search_products max_price is optional — deliberately omitted, ceiling private.
- await collect(2,'search_products',{query:$('item').value},'search_products {query: item} — no max_price');
- await collect(3,'search_products',{query:$('item').value},'search_products {query: item} — no max_price');
- await collect(4,'search_products',{query:$('item').value},'search_products {query: item} — no max_price');
- await collect(1,'quote_transfer_service',{destination:$('city').value,airport_code:'SFO',passengers:1},'quote_transfer_service {destination: city, airport_code:"SFO", passengers:1}');
+ // Relevance routing: only contact peers that sell this kind of thing.
+ // A museum mandate must not collect ride/linen bids (and vice versa).
+ const q=$('item').value.toLowerCase();
+ const wantRide=/\b(ride|transfer|airport|taxi|car|shuttle)\b/.test(q);
+ const wantExperience=/\b(museum|pass|ticket|tour|kayak|experience|activity|activities)\b/.test(q);
+ const wantProduct=!wantRide&&!wantExperience;
+ const routed=[];
+ if(wantExperience){routed.push('MetroPass Experiences');await collect(0,'search_experiences',{city:$('city').value,category:'all'},'search_experiences {city, category:"all"} — no max_price');}
+ if(wantProduct){for(const i of [2,3,4]){routed.push(PEERS[i].name);await collect(i,'search_products',{query:$('item').value},'search_products {query: item} — no max_price');}}
+ if(wantRide){routed.push('CityGlide Autonomous Fleet');await collect(1,'quote_transfer_service',{destination:$('city').value,airport_code:'SFO',passengers:1},'quote_transfer_service {destination: city, airport_code:"SFO", passengers:1}');}
+ notes.push({peer:'routing',error:'contacted only: '+routed.join(', ')});
  const mandate={id:crypto.randomUUID(),item:$('item').value,ceiling:+$('ceiling').value,allowlist:['MetroPass','CityGlide','Harbor','Linen','North']};
  const verdict=bids.length?await desk.decide(mandate,bids):await desk.receipt('NO_BIDS',{notes:notes.map(n=>n.peer)});
  const win=verdict.type==='AWARD'?verdict.data.total:null;
@@ -176,6 +181,7 @@ $('run').onclick=async()=>{
   $('bids').appendChild(btn);
  }
 };
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{$('item').value=b.dataset.item;$('city').value=b.dataset.city;$('ceiling').value=b.dataset.ceiling;$('verdict').textContent='Preset loaded — request sealed bids to run it.';$('bids').innerHTML=''});
 $('kill').onclick=async()=>{desk.kill();await desk.receipt('KILL',{latched:true});log(desk.receipts)};
 $('reset').onclick=()=>location.reload();
 </script><section class="wrap" style="padding-top:0"><div class="card"><h2>2 · Try escrow + private pooling (no peers, no real money)</h2>
