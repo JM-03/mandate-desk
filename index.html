@@ -110,7 +110,14 @@ $('run').onclick=async()=>{
   if(!await askConsent(PEERS[peerIdx],label))return;
   try{const r=await callPeer(PEERS[peerIdx].bridge,tool,args);
    notes.push({peer:PEERS[peerIdx].name,raw:r});
-   for(const b of titledBids(PEERS[peerIdx].name.split(' ')[0],r)){
+   let found=titledBids(PEERS[peerIdx].name.split(' ')[0],r);
+   if(label.includes('search_products')){
+    const toks=$('item').value.toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2);
+    const rel=found.filter(b=>toks.some(t=>b.title.toLowerCase().includes(t)));
+    if(!rel.length)notes.push({peer:PEERS[peerIdx].name,error:'no product matching "'+$('item').value+'" — catalog not bid on'});
+    found=rel;
+   }
+   for(const b of found){
     const nonce=crypto.randomUUID();const s=await desk.sealBid(b.peer,b.price,nonce,0,$('item').value);
     bids.push({...s,price:b.price,fees:0,nonce,title:b.title,ref:b.id});shown.push(b);}
   }catch(e){notes.push({peer:PEERS[peerIdx].name,error:String(e.message||e)})}
@@ -119,9 +126,9 @@ $('run').onclick=async()=>{
  await collect(0,'search_experiences',{city:$('city').value,category:'all'},'search_experiences {city, category:"all"}');
  // Open Stall shops (owner consented to this interop test 18 Dec 2026):
  // search_products max_price is optional — deliberately omitted, ceiling private.
- await collect(2,'search_products',{query:''},'search_products {query:""} — no max_price');
- await collect(3,'search_products',{query:''},'search_products {query:""} — no max_price');
- await collect(4,'search_products',{query:''},'search_products {query:""} — no max_price');
+ await collect(2,'search_products',{query:$('item').value},'search_products {query: item} — no max_price');
+ await collect(3,'search_products',{query:$('item').value},'search_products {query: item} — no max_price');
+ await collect(4,'search_products',{query:$('item').value},'search_products {query: item} — no max_price');
  await collect(1,'quote_transfer_service',{destination:$('city').value,airport_code:'SFO',passengers:1},'quote_transfer_service {destination: city, airport_code:"SFO", passengers:1}');
  const mandate={id:crypto.randomUUID(),item:$('item').value,ceiling:+$('ceiling').value,allowlist:['MetroPass','CityGlide','Harbor','Linen','North']};
  const verdict=bids.length?await desk.decide(mandate,bids):await desk.receipt('NO_BIDS',{notes:notes.map(n=>n.peer)});
