@@ -6,9 +6,9 @@ Live: https://jm-03.github.io/mandate-desk/
 
 ## The problem, measured
 Shopping agents are handed your budget and a tool schema with `max_price`.
-In a pre-registered real-model experiment across two Gemini model classes,
-the naive agent sent `max_price` exactly equal to the private ceiling in
-**100/100 completed runs across three model classes** (server failures excluded).
+In a pre-registered real-model experiment across three model classes and
+two tool schemas, the naive agent sent `max_price` exactly equal to the
+private ceiling in **100/100 completed runs** (server failures excluded).
 Every seller learned the most you would pay.
 
 ## What Mandate Desk does
@@ -28,6 +28,16 @@ Every seller learned the most you would pay.
 Proven live 15 Dec 2026 against MetroPass + CityGlide (open peer policies):
 5 sealed bids, $108 rejected over an $80 ceiling that was never sent,
 award $35, booking settled in the seller-origin confirmation window.
+
+Proven against other people's shops, with consent, twice: Open Stall
+(18 Dec, three independent shop origins — 20 sealed bids from 5 peers,
+$89/$108 bids rejected over a private $80 ceiling that was never sent,
+award $12, cart opened on the shop's own origin, nothing bought) and
+Firm Offer (21 Dec, two signing shops — signed offers EUR 149 / EUR 145
+verified against each shop's own Ed25519 key, award EUR 145 under a
+private EUR 150 ceiling that was never sent, nothing bought). Both
+owners link this result from their own READMEs. Library adoption is
+still zero; interop and inbound links are the claim, not adoption.
 Full record: [EVIDENCE.md](EVIDENCE.md).
 
 ## Verify it yourself (one command)
