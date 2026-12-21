@@ -170,3 +170,7 @@ shops' own keys, ceiling never sent, "It is not an integration" — and
 links this section. Second external inbound link. Library adoption is
 still zero — this is a second consented interop test plus an inbound
 link, not adoption.
+- 21 Dec 2026: Open Stall owner declined enabling a demo payment method
+  (orders would store names/addresses and send shop email during judging);
+  checkout stays as-is, sealed bids + award + cart opening stand as the
+  result. Firm Offer README link landed the same day — second inbound link.
