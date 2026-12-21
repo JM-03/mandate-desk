@@ -76,14 +76,14 @@ footer a{color:var(--accent);text-decoration:none}
 </section>
 <section class="card" style="grid-column:1/-1"><h2>Live run & receipts</h2><div id="verdict" class="small">No run yet. Create a mandate to contact the open peers.</div><div id="bids"></div><details><summary class="small">Raw receipts (hash-chained JSON)</summary><pre id="out"></pre></details></section>
 </div></div>
-<section class="proof" id="proof"><div class="card"><h2>Measured, not claimed</h2>
+<section class="proof wrap" id="proof"><div class="card"><h2>Measured, not claimed</h2>
 <p class="small">Every number on this page reproduces from the public repo. Settlement executed on Base Sepolia testnet, no real money.</p>
 <div class="proofgrid">
 <div class="proofitem"><b>Open Stall interop</b><span class="small">20 sealed bids from 5 peers, award $12, an $89 bid rejected over a ceiling that was never sent.</span></div>
 <div class="proofitem"><b>Firm Offer interop</b><span class="small">Signed offers €149 / €145, Ed25519 verified against each shop's own key, award €145.</span></div>
 <div class="proofitem"><b>Adopt it</b><span class="small">Two-line library or dependency-free MCP server. <a href="https://github.com/JM-03/mandate-desk/blob/main/ADOPTION.md" style="color:var(--accent)">ADOPTION.md</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md" style="color:var(--accent)">EVIDENCE.md</a></span></div>
 </div></div></section>
-<footer><div>Mandate Desk — built for the Open Agentic Web Challenge with Lucy.</div><div><a href="https://github.com/JM-03/mandate-desk">GitHub</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md">Evidence</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/SAFETY.md">Safety</a></div></footer>
+<footer class="wrap" style="padding-bottom:40px"><div>Mandate Desk — built for the Open Agentic Web Challenge with Lucy.</div><div><a href="https://github.com/JM-03/mandate-desk">GitHub</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md">Evidence</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/SAFETY.md">Safety</a></div></footer>
 <dialog id="consent"><h3>Contact peer?</h3><p class="small" id="consentText"></p><div class="row"><button class="primary" id="yes">Allow once</button><button class="ghost" id="no">Decline</button></div></dialog>
 <script type="module">
 import {MandateDesk} from './mandate-core.js';
