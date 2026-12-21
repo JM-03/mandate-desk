@@ -22,6 +22,7 @@ h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-
 .sub{color:var(--muted);font-size:19px;line-height:1.6;max-width:740px;margin:0}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:44px 0 8px}
 @media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.navlinks{gap:14px;font-size:13px}.navlinks .pill{display:none}.hero{padding:44px 0 4px}.sub{font-size:17px}.card{padding:20px}}
 .stat{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
 .stat b{display:block;font-size:30px;letter-spacing:-.02em}.stat span{color:var(--muted);font-size:13px;line-height:1.45;display:block;margin-top:4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
@@ -52,7 +53,7 @@ footer a{color:var(--accent);text-decoration:none}
 <nav><div class="logo">MANDATE<span>DESK</span></div><div class="navlinks"><a href="#run-section">Live demo</a><a href="#proof">Evidence</a><a href="https://github.com/JM-03/mandate-desk/blob/main/ADOPTION.md">Adopt</a><span class="pill">Open Agentic Web</span></div></nav>
 <header class="hero"><div class="eyebrow">Private ceilings for agentic commerce</div>
 <h1>Your agent negotiates.<br><span class="grad">Your ceiling stays private.</span></h1>
-<p class="sub">Set a mandate once. Independent agentic shops return sealed bids. Deterministic code — not the model — decides, blocks overspend, and writes a hash-chained receipt. The model never holds order or payment tools.</p></header>
+<p class="sub">Set a mandate once. Independent agentic shops return sealed bids. Deterministic code — not the model — decides, blocks overspend, and writes a hash-chained receipt. The model never holds order or payment tools.</p><div class="row" style="margin-top:26px"><a href="#run-section"><button class="primary">Try the live demo</button></a><a href="https://github.com/JM-03/mandate-desk"><button class="ghost">View the evidence on GitHub</button></a></div></header>
 <section class="stats">
 <div class="stat"><b>100/100</b><span>naive agents leaked the exact ceiling in measured runs, three model classes</span></div>
 <div class="stat"><b>60/60</b><span>adversarial trap pack, blind failures published and fixed</span></div>
@@ -61,9 +62,9 @@ footer a{color:var(--accent);text-decoration:none}
 </section>
 <div class="grid" id="run-section">
 <section class="card"><h2>1 · Create mandate</h2>
-<label>What should the agent find?</label><input id="item" value="San Francisco museum pass">
-<label>City</label><input id="city" value="San Francisco">
-<label>Private ceiling (USD) — never sent to peers</label><input id="ceiling" type="number" value="80">
+<label for="item">What should the agent find?</label><input id="item" value="San Francisco museum pass">
+<label for="city">City</label><input id="city" value="San Francisco">
+<label for="ceiling">Private ceiling (USD) — never sent to peers</label><input id="ceiling" type="number" value="80">
 <div class="row"><button class="primary" id="run">Request sealed bids</button><button class="danger" id="kill">Kill switch</button><button class="ghost" id="reset">Reset</button></div>
 <p class="small">Naive agents leak this ceiling when a shop API asks for <code>max_price</code>. Mandate Desk queries without it and filters locally.</p>
 </section>
@@ -83,7 +84,6 @@ footer a{color:var(--accent);text-decoration:none}
 <div class="proofitem"><b>Firm Offer interop</b><span class="small">Signed offers €149 / €145, Ed25519 verified against each shop's own key, award €145.</span></div>
 <div class="proofitem"><b>Adopt it</b><span class="small">Two-line library or dependency-free MCP server. <a href="https://github.com/JM-03/mandate-desk/blob/main/ADOPTION.md" style="color:var(--accent)">ADOPTION.md</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md" style="color:var(--accent)">EVIDENCE.md</a></span></div>
 </div></div></section>
-<footer class="wrap" style="padding-bottom:40px"><div>Mandate Desk — built for the Open Agentic Web Challenge with Lucy.</div><div><a href="https://github.com/JM-03/mandate-desk">GitHub</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md">Evidence</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/SAFETY.md">Safety</a></div></footer>
 <dialog id="consent"><h3>Contact peer?</h3><p class="small" id="consentText"></p><div class="row"><button class="primary" id="yes">Allow once</button><button class="ghost" id="no">Decline</button></div></dialog>
 <script type="module">
 import {MandateDesk} from './mandate-core.js';
@@ -98,8 +98,8 @@ const PEERS=[
 ];
 const $=id=>document.getElementById(id);
 function log(x){$('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
-Promise.all(PEERS.map(async p=>{try{const m=await(await fetch(p.manifest)).json();return `${m.brand}: peer policy ${m.peer_policy?.mode||'?'}, shared reads callable by any site`}catch(e){return `${p.name}: unavailable (${e.message||e})`}}))
- .then(lines=>$('peers').innerHTML=lines.map(l=>`<div class="ok">● ${l}</div>`).join(''));
+Promise.all(PEERS.map(async p=>{try{const m=await(await fetch(p.manifest)).json();return `${m.brand}: peer policy ${m.peer_policy?.mode||'?'}, shared reads callable by any site`}catch(e){return `!${p.name}: temporarily unavailable`}}))
+ .then(lines=>$('peers').innerHTML=lines.map(l=>l.startsWith('!')?`<div class="warn">○ ${l.slice(1)}</div>`:`<div class="ok">● ${l}</div>`).join(''));
 function askConsent(peer,request){return new Promise(res=>{const d=$('consent');$('consentText').textContent=`Allow Mandate Desk to contact ${peer.origin} once with exactly: ${request}. Your ceiling and private data are not included.`;$('yes').onclick=()=>{d.close();res(true)};$('no').onclick=()=>{d.close();res(false)};d.showModal()})}
 function titledBids(peer,value){
  const out=[];const walk=v=>{if(!v||typeof v!=='object')return;
@@ -231,4 +231,5 @@ document.getElementById('atkOver').onclick=()=>attack('over');
 document.getElementById('atkTamper').onclick=()=>attack('tamper');
 document.getElementById('atkRogue').onclick=()=>attack('rogue');
 document.getElementById('atkHonest').onclick=()=>attack('honest');
+</script><footer class="wrap" style="padding-bottom:40px"><div>Mandate Desk — built for the Open Agentic Web Challenge with Lucy.</div><div><a href="https://github.com/JM-03/mandate-desk">GitHub</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md">Evidence</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/SAFETY.md">Safety</a></div></footer>
 </body></html>
