@@ -162,6 +162,11 @@ signatures verified against each shop's own
 decision as typed facts. Sealed-bid award: Northbeam Electronics,
 EUR 145, human approval required, receipt chain valid. Nothing was
 bought, no payment, no stock changed; the shops are demo shops with
-synthetic data, stated by the owner. Library adoption is still zero —
-this is a second consented interop test plus a promised inbound link,
-not adoption.
+synthetic data, stated by the owner. The promised README link landed
+21 Dec 2026 15:41 WIB (kovalov/firm-offer commit 26e6608, "docs: link
+the Mandate Desk sealed-bid test of the two signing shops"): the Firm
+Offer README now describes the test — signatures checked against the
+shops' own keys, ceiling never sent, "It is not an integration" — and
+links this section. Second external inbound link. Library adoption is
+still zero — this is a second consented interop test plus an inbound
+link, not adoption.
