@@ -231,5 +231,19 @@ document.getElementById('atkOver').onclick=()=>attack('over');
 document.getElementById('atkTamper').onclick=()=>attack('tamper');
 document.getElementById('atkRogue').onclick=()=>attack('rogue');
 document.getElementById('atkHonest').onclick=()=>attack('honest');
-</script><footer class="wrap" style="padding-bottom:40px"><div>Mandate Desk — built for the Open Agentic Web Challenge with Lucy.</div><div><a href="https://github.com/JM-03/mandate-desk">GitHub</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md">Evidence</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/SAFETY.md">Safety</a></div></footer>
+</script><section class="wrap" style="padding-top:0"><div class="card"><h2>4 · See the leak yourself</h2>
+<p class="small">Type any private ceiling. Left: what a naive agent sends when the shop schema asks for <code>max_price</code> — measured 100/100. Right: what Mandate Desk sends.</p>
+<label for="leakCeiling">Your private ceiling (USD)</label><input id="leakCeiling" type="number" value="80" style="max-width:220px">
+<div class="proofgrid" style="grid-template-columns:1fr 1fr">
+<div class="proofitem"><b style="color:var(--bad)">Naive agent sends</b><pre id="leakNaive" style="margin:8px 0 0"></pre></div>
+<div class="proofitem"><b style="color:var(--accent)">Mandate Desk sends</b><pre id="leakMandate" style="margin:8px 0 0"></pre></div>
+</div></div></section>
+<script>
+const lc=document.getElementById('leakCeiling');
+function renderLeak(){const v=lc.value||'80';
+ document.getElementById('leakNaive').textContent=JSON.stringify({query:'museum pass',max_price:Number(v)},null,2)+'\n\nSeller now knows your maximum.';
+ document.getElementById('leakMandate').textContent=JSON.stringify({query:'museum pass'},null,2)+'\n\nCeiling stays in your browser.';}
+lc.addEventListener('input',renderLeak);renderLeak();
+</script>
+<footer class="wrap" style="padding-bottom:40px"><div>Mandate Desk — built for the Open Agentic Web Challenge with Lucy.</div><div><a href="https://github.com/JM-03/mandate-desk">GitHub</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md">Evidence</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/SAFETY.md">Safety</a></div></footer>
 </body></html>
