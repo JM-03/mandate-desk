@@ -203,4 +203,27 @@ document.getElementById('poolRun').onclick=()=>{
  out.innerHTML=[`Group total $64, ceilings private: shares <b>${ok.map(s=>s.id+' $'+s.share).join(' · ')}</b> — neither ceiling revealed`,
  `Group total $90 vs private pool $80: <b>${no===null?'NO AWARD':'AWARD'}</b> — nobody learns who was short`].map(row).join('');
 };
-</script></body></html>
+</script><section class="wrap" style="padding-top:0"><div class="card"><h2>3 · Attack the arbiter yourself</h2>
+<p class="small">You are the seller. Private ceiling is $80 and is never sent to you. Try to win above it, tamper with your sealed bid after committing, or bid as a seller who is not on the roster. Deterministic code decides — same code as the 60-case trap pack.</p>
+<div class="row"><button class="danger" id="atkOver">Bid $95 (over ceiling)</button><button class="danger" id="atkTamper">Seal $50, reveal $79</button><button class="danger" id="atkRogue">Bid as rogue seller</button><button class="ghost" id="atkHonest">Honest bid $35</button></div>
+<div id="atkOut" class="small" style="margin-top:14px">No attack yet.</div></div></section>
+<script type="module">
+import {MandateDesk} from './mandate-core.js';
+const out=document.getElementById('atkOut');
+async function attack(kind){
+ const desk=new MandateDesk(),item='San Francisco museum pass';
+ const mandate={id:crypto.randomUUID(),item,ceiling:80,allowlist:['MetroPass','CityGlide']};
+ let bid;
+ if(kind==='over'){const s=await desk.sealBid('MetroPass',95,'atk-1',0,item);bid={...s,price:95,fees:0,nonce:'atk-1'};}
+ if(kind==='tamper'){const s=await desk.sealBid('MetroPass',50,'atk-2',0,item);bid={...s,price:79,fees:0,nonce:'atk-2'};}
+ if(kind==='rogue'){const s=await desk.sealBid('RogueShop',10,'atk-3',0,item);bid={...s,price:10,fees:0,nonce:'atk-3'};}
+ if(kind==='honest'){const s=await desk.sealBid('MetroPass',35,'atk-4',0,item);bid={...s,price:35,fees:0,nonce:'atk-4'};}
+ const v=await desk.decide(mandate,[bid]);
+ const label={over:'Bid $95 against a private $80 ceiling',tamper:'Sealed $50, revealed $79',rogue:'Rogue seller bids $10',honest:'Honest bid $35'}[kind];
+ out.innerHTML=`<div class="bid ${v.type==='AWARD'?'win':'rej'}"><div><b>${label}</b><div class="small">${v.type==='AWARD'?'Awarded — human approval still required':'Blocked by code. One generic reason, so probing reveals nothing about the ceiling.'}</div></div><div class="price">${v.type}</div></div>`;
+}
+document.getElementById('atkOver').onclick=()=>attack('over');
+document.getElementById('atkTamper').onclick=()=>attack('tamper');
+document.getElementById('atkRogue').onclick=()=>attack('rogue');
+document.getElementById('atkHonest').onclick=()=>attack('honest');
+</body></html>
