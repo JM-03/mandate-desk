@@ -174,3 +174,27 @@ link, not adoption.
   (orders would store names/addresses and send shop email during judging);
   checkout stays as-is, sealed bids + award + cart opening stand as the
   result. Firm Offer README link landed the same day — second inbound link.
+
+## ShambaLink trap-pack exchange (22 Dec 2026)
+Third external collaboration, reciprocal testing with consent: Eugene
+Mutembei (ShambaLink, a smallholder-farmer agent that keeps the budget in
+a private browser-tab form) accepted a trap-pack exchange in discussion
+cognizant-ai-labs/agentic-web#277 on 22 Dec 2026 16:37 WIB and invited
+cases against their quote-ranking and group-order code, promising cases
+in return. Run the same evening against `client/shared/comparer.js`,
+`client/shared/quote.js`, `client/shared/group.js` and
+`client/farmer/js/group-order.js` at main: 14 executable cases, 8
+baseline traps held (over-budget, stale, incomplete and late quotes
+cannot win; no budget gives NO_MANDATE; exact budget fits; ties break
+deterministically). Findings published in discussion #277 at 19:42 WIB:
+(1) a neighbour's group-order "yes" can be forged by anyone holding
+their order link, because the order carries the secret the answer is
+authenticated with; (2) the neighbour-side plan check accepts a late
+plan and a changed delivery date; (3) duplicate household tags inflate
+the household count and understate a neighbour's share (worked example
+5,100 vs 5,400); (4) the model-safe award view still brackets the budget
+through ranked totals and standings; (5) NaN/Infinity fail open at
+comparer level (defence in depth, not claimed as a live exploit). Their
+return cases against Mandate Desk are pending. Library adoption is
+still zero — this is reciprocal adversarial testing between two
+entrants, not adoption.

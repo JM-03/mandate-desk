@@ -36,8 +36,14 @@ award $12, cart opened on the shop's own origin, nothing bought) and
 Firm Offer (21 Dec, two signing shops — signed offers EUR 149 / EUR 145
 verified against each shop's own Ed25519 key, award EUR 145 under a
 private EUR 150 ceiling that was never sent, nothing bought). Both
-owners link this result from their own READMEs. Library adoption is
-still zero; interop and inbound links are the claim, not adoption.
+owners link this result from their own READMEs. On 22 Dec a third
+entrant, ShambaLink, accepted a reciprocal trap-pack exchange: 14 cases
+against their quote-ranking and group-order code, 8 baseline traps held,
+findings published in the challenge discussion (forgeable neighbour
+"yes", late-plan acceptance, duplicate-tag share understatement, budget
+bracketing in the model-safe view); their return cases are pending.
+Library adoption is still zero; interop, inbound links and reciprocal
+testing are the claim, not adoption.
 Full record: [EVIDENCE.md](EVIDENCE.md).
 
 ## Verify it yourself (one command)
