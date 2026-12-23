@@ -198,3 +198,36 @@ comparer level (defence in depth, not claimed as a live exploit). Their
 return cases against Mandate Desk are pending. Library adoption is
 still zero — this is reciprocal adversarial testing between two
 entrants, not adoption.
+
+## Guild Street interop + Tally House trap-pack (24 Dec 2026)
+Fourth external collaboration, inbound with consent: leejpsd (Guild
+Street) replied in discussion cognizant-ai-labs/agentic-web#242 on
+24 Dec 2026 01:03 WIB offering his real seller site
+jp.guildstreet.site for the sealed-bid test, and opened
+JM-03/mandate-desk#2 inviting a reciprocal trap-pack exchange against
+Tally House (arbiter.guildstreet.site), promising to link the result
+from the Guild Street README either way. Executed the same run
+(~04:00 WIB). Seller side: quote_work's schema is closed
+(additionalProperties: false, no max_price field a ceiling could go
+into); frontend standard quoted from the site's own public data at
+34 hours x USD 72 = USD 2,448, under a private ceiling of USD 2,600
+that was never sent (only static GETs). The sample shop Tomas
+(labelled sample by Guild Street) quotes the same package at
+40 hours x USD 55 = USD 2,200; the real-seller award is jp at
+USD 2,448, human approval required, nothing booked or paid.
+Arbiter side, against the consented sealed seller
+cobble-print-shop.vercel.app (10 x A2 poster, public USD 240):
+budget caps USD 216 / 204 / 192 settled at USD 204 (15% off) /
+USD 198 (17.5% off) / USD 192 (20% off), no terms changed. From
+those three receipts the seller's sealed maximum discount is only
+narrowed to a band, [20%, 22.5%) — consistent with the claimed
+two-step (5-point) band, not an exact value (claim 1 held at this
+volume; 3 questions, inside the stated 5/day counting limit, so
+claim 2's counting was not stress-tested). All three receipts
+verified offline against the pinned ES256 key
+kid lFcefTEURDTSlKeh0kP5f-gRLJRo6jL6G8mSp5QCj0o (receipt ids
+94e4ce8e…, deba454d…, 5f7b6d8d…); the same receipts with an altered
+total failed verification 3/3 (claim 3 held). Library adoption is
+still zero — this is a third consented interop plus a second
+reciprocal trap-pack exchange, not adoption. Their return cases
+against Mandate Desk are invited in issue #2.
