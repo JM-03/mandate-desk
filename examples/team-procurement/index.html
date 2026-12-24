@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<title>Team Procurement Desk — Mandate Desk library example (our own site)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:system-ui;max-width:720px;margin:40px auto;padding:0 16px;line-height:1.5}button{padding:10px 18px;font-size:16px}pre{background:#111;color:#eee;padding:16px;overflow:auto;border-radius:8px}.tag{background:#ffe9a8;padding:2px 8px;border-radius:6px;font-size:13px}</style></head>
+<body>
+<h1>Team Procurement Desk</h1>
+<p><span class="tag">Our own example site</span> A different job from Mandate Desk:
+a small team buying office gear. It installs the Mandate Desk library in two
+lines, so the team's budget ceiling never reaches any supplier.</p>
+<p>Item: <b>ergonomic chairs × 6</b>. Private ceiling stays in this tab.</p>
+<button id="run">Collect sealed bids</button>
+<pre id="out">Not run yet.</pre>
+<script type="module">
+import { MandateDesk } from '../../mandate-lib.js';
+const desk = new MandateDesk();
+const item = 'ergonomic chairs x6';
+async function sealedBid(seller, price, fees = 0) {
+  const nonce = crypto.randomUUID();
+  const { commit } = await desk.sealBid(seller, price, nonce, fees, item);
+  return { seller, price, fees, nonce, commit };
+}
+document.getElementById('run').onclick = async () => {
+  const bids = [await sealedBid('ChairWorks', 1140, 60),
+                await sealedBid('OfficeNest', 1320, 0),
+                await sealedBid('SitWell', 990, 90)];
+  const verdict = await desk.decide(
+    { id: crypto.randomUUID(), item, ceiling: 1250,
+      allowlist: ['ChairWorks', 'OfficeNest', 'SitWell'] }, bids);
+  document.getElementById('out').textContent =
+    JSON.stringify(verdict, null, 2) +
+    '\n\nCeiling was never sent to any supplier. Award needs human approval.';
+};
+</script></body></html>

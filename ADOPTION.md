@@ -53,3 +53,11 @@ Any MCP client can run the arbiter locally, no dependencies:
 `node mcp-server.mjs` (stdio JSON-RPC). Tools: `sealed_bid_auction`
 (item, ceiling, roster, bids — ceiling stays in your process, never in
 receipts) and `verify_receipts`.
+
+## One-command check
+
+```bash
+node adopt-example.mjs   # runs the library end to end, no install
+```
+
+Worked example site (ours, labelled): examples/team-procurement/
