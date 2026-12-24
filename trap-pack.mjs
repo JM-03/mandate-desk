@@ -150,6 +150,11 @@ await check('pool sub-cent total rejected', async d => poolShares([{id:'x',ceili
 await check('pool shares never exceed any ceiling (drift case)', async d => { const s=poolShares([{id:'x',ceiling:0.01},{id:'y',ceiling:100}],50); return s===null||s.every((v,i)=>v.share<=[0.01,100][i]); });
 await check('x402 negative amount rejected', async d => { try{const r=x402Requirements({amountUsd:-5,payTo:'0x0'});return r===null||Number(r.amount)>0;}catch{return true;} });
 
+await check('GS-01 peer title cannot inject markup into the page (escaped + CSP)', async () => {
+  const {readFileSync}=await import('node:fs'); const html=readFileSync(new URL('./index.html',import.meta.url),'utf8');
+  return html.includes('esc(b.title)') && !html.includes('${b.title}') && html.includes("script-src-attr 'none'");
+});
+
 console.log(`\nTrap pack v5: ${pass} pass, ${fail} fail`);
 if (failures.length) console.log('Failures:', failures.join(' | '));
 process.exit(fail ? 1 : 0);

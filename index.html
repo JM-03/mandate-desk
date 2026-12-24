@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mandate Desk — Private ceilings for agentic commerce</title>
 <meta name="description" content="Your agent negotiates. Your ceiling stays private. Sealed bids from independent agentic shops, deterministic arbiter, hash-chained receipts. Naive agents leaked the exact ceiling in 100/100 measured runs; Mandate Desk sends none.">
 <meta property="og:title" content="Mandate Desk — Private ceilings for agentic commerce">
-<meta property="og:description" content="Sealed bids, private ceiling never transmitted, code decides. 100/100 measured ceiling leaks by naive agents; trap pack 60/60; two external interops.">
+<meta property="og:description" content="Sealed bids, private ceiling never transmitted, code decides. 100/100 measured ceiling leaks by naive agents; trap pack 61/61; two external interops.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23060a13'/%3E%3Ctext x='50' y='68' font-size='58' font-family='sans-serif' font-weight='800' fill='%232dd4bf' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <style>
@@ -56,7 +56,7 @@ footer a{color:var(--accent);text-decoration:none}
 <p class="sub">Set a mandate once. Independent agentic shops return sealed bids. Deterministic code — not the model — decides, blocks overspend, and writes a hash-chained receipt. The model never holds order or payment tools.</p><div class="row" style="margin-top:26px"><a href="#run-section"><button class="primary">Try the live demo</button></a><a href="https://github.com/JM-03/mandate-desk"><button class="ghost">View the evidence on GitHub</button></a></div></header>
 <section class="stats">
 <div class="stat"><b>100/100</b><span>naive agents leaked the exact ceiling in measured runs, three model classes</span></div>
-<div class="stat"><b>60/60</b><span>adversarial trap pack, blind failures published and fixed</span></div>
+<div class="stat"><b>61/61</b><span>adversarial trap pack, blind failures published and fixed</span></div>
 <div class="stat"><b>2</b><span>external entrant interops completed, both link our evidence</span></div>
 <div class="stat"><b>0</b><span>ceilings transmitted. Ever. By construction.</span></div>
 </section>
@@ -100,9 +100,10 @@ const PEERS=[
  {name:'North Loom',origin:'https://north.tororank.com',bridge:'https://north.tororank.com/bridge/action-bridge.html',manifest:'https://north.tororank.com/agent-manifest.json'}
 ];
 const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // peer text is data, never markup (GS-01)
 function log(x){$('out').textContent=typeof x==='string'?x:JSON.stringify(x,null,2)}
 Promise.all(PEERS.map(async p=>{try{const m=await(await fetch(p.manifest)).json();return `${m.brand}: peer policy ${m.peer_policy?.mode||'?'}, shared reads callable by any site`}catch(e){return `!${p.name}: temporarily unavailable`}}))
- .then(lines=>$('peers').innerHTML=lines.map(l=>l.startsWith('!')?`<div class="warn">○ ${l.slice(1)}</div>`:`<div class="ok">● ${l}</div>`).join(''));
+ .then(lines=>$('peers').innerHTML=lines.map(l=>l.startsWith('!')?`<div class="warn">○ ${esc(l.slice(1))}</div>`:`<div class="ok">● ${esc(l)}</div>`).join(''));
 function askConsent(peer,request){return new Promise(res=>{const d=$('consent');$('consentText').textContent=`Allow Mandate Desk to contact ${peer.origin} once with exactly: ${request}. Your ceiling and private data are not included.`;$('yes').onclick=()=>{d.close();res(true)};$('no').onclick=()=>{d.close();res(false)};d.showModal()})}
 function titledBids(peer,value){
  const out=[];const walk=v=>{if(!v||typeof v!=='object')return;
@@ -146,12 +147,12 @@ $('run').onclick=async()=>{
  const verdict=bids.length?await desk.decide(mandate,bids):await desk.receipt('NO_BIDS',{notes:notes.map(n=>n.peer)});
  const win=verdict.type==='AWARD'?verdict.data.total:null;
  $('verdict').innerHTML=verdict.type==='AWARD'
-  ?`<b class="ok">Award: ${verdict.data.seller} — $${verdict.data.total}</b> · ceiling stayed private · approval: human-required · the model holds no order tool`
-  :`<b class="warn">${verdict.type}</b> · nothing was bought · ceiling stayed private`;
+  ?`<b class="ok">Award: ${esc(verdict.data.seller)} — $${esc(verdict.data.total)}</b> · ceiling stayed private · approval: human-required · the model holds no order tool`
+  :`<b class="warn">${esc(verdict.type)}</b> · nothing was bought · ceiling stayed private`;
  $('bids').innerHTML=shown.sort((a,b)=>a.price-b.price).map(b=>{
   const rej=b.price>mandate.ceiling, isWin=win===b.price&&!rej;
-  return `<div class="bid ${isWin?'win':rej?'rej':''}"><div><b>${b.title}</b><div class="small">${b.peer}${rej?' · rejected: over private ceiling':isWin?' · winner':' · valid bid'}</div></div><div class="price">$${b.price}</div></div>`}).join('')
-  +(notes.filter(n=>n.error).map(n=>`<div class="small warn">${n.peer}: ${n.error}</div>`).join(''));
+  return `<div class="bid ${isWin?'win':rej?'rej':''}"><div><b>${esc(b.title)}</b><div class="small">${esc(b.peer)}${rej?' · rejected: over private ceiling':isWin?' · winner':' · valid bid'}</div></div><div class="price">$${esc(b.price)}</div></div>`}).join('')
+  +(notes.filter(n=>n.error).map(n=>`<div class="small warn">${esc(n.peer)}: ${esc(n.error)}</div>`).join(''));
  log({mandate:{item:mandate.item,ceiling:'private — never sent'},bidsReceived:bids.length,verdict,peerNotes:notes,receipts:desk.receipts});
  if(verdict.type==='AWARD'){
   const winner=shown.find(b=>b.price===verdict.data.total&&b.peer===verdict.data.seller);
@@ -171,14 +172,14 @@ $('run').onclick=async()=>{
     const chainOk=desk.verifyChain?await desk.verifyChain():null;
     const res=(r&&typeof r==='object')?(r.result||r):{};
     const rows=Object.entries(res).filter(([k,v])=>['string','number','boolean'].includes(typeof v)).slice(0,8)
-      .map(([k,v])=>`<div class="small"><b>${k.replace(/_/g,' ')}:</b> ${String(v).slice(0,120)}</div>`).join('');
-    $('verdict').innerHTML=`<b class="ok">🎟 Booked — ${winner?winner.title:verdict.data.seller}</b><div class="small">Seller: ${verdict.data.seller} · Paid total: $${verdict.data.total} · Ceiling: never sent</div>${rows||'<div class="small">Seller confirmed the booking on its own origin.</div>'}<div class="small">Receipt ${settled.hash.slice(0,16)}… · chain ${chainOk===null?'written':chainOk?'verified':'FAILED'}</div>`;
+      .map(([k,v])=>`<div class="small"><b>${esc(k.replace(/_/g,' '))}:</b> ${esc(String(v).slice(0,120))}</div>`).join('');
+    $('verdict').innerHTML=`<b class="ok">🎟 Booked — ${esc(winner?winner.title:verdict.data.seller)}</b><div class="small">Seller: ${esc(verdict.data.seller)} · Paid total: $${esc(verdict.data.total)} · Ceiling: never sent</div>${rows||'<div class="small">Seller confirmed the booking on its own origin.</div>'}<div class="small">Receipt ${settled.hash.slice(0,16)}… · chain ${chainOk===null?'written':chainOk?'verified':'FAILED'}</div>`;
     const dl=document.createElement('button');dl.textContent='Download receipts (JSON)';dl.style.marginTop='8px';
     dl.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(desk.receipts,null,2)],{type:'application/json'}));a.download='mandate-desk-receipts.json';a.click();};
     $('bids').appendChild(dl);
     log({settlement:r,receipts:desk.receipts});btn.remove();
    }catch(e){btn.disabled=false;btn.textContent='Booking failed — retry approval';
-    $('verdict').innerHTML=`<b class="warn">Booking not completed:</b> ${String(e.message||e)}`;}
+    $('verdict').innerHTML=`<b class="warn">Booking not completed:</b> ${esc(e.message||e)}`;}
   };
   $('bids').appendChild(btn);
  }

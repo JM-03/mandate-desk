@@ -251,3 +251,7 @@ GS-10 truncated chain, GS-11 rewritten chain/added fields, GS-18
 delivery proof not pre-committed at funding, GS-20 radar thresholds.
 GS-01 held back by reporter; private vulnerability reporting enabled.
 Third inbound README link; library adoption still 0.
+
+## GS-01 fixed (24 Dec 2026, Guild Street return cases)
+
+Guild Street filed GS-01 through private vulnerability reporting (10:32 WIB): a peer's product title was interpolated into `innerHTML`, so a hostile shop's title could run script on the desk page and read the ceiling field — the arbiter quarantined seller text, the page around it did not. Fixed same day: every peer-derived string rendered on the page (bid titles, peer names, notes/errors, manifest brand line, verdict/confirmation fields) now goes through an `esc()` HTML-escaper, and a CSP meta (`script-src-attr 'none'; object-src 'none'; base-uri 'none'`) forbids inline event handlers as a second layer. Regression case added to the trap pack (asserts `esc(b.title)`, no raw `${b.title}`, CSP present): **trap pack 61/61**, conformance 13/13. Guild Street published our fix result next to their cases and offered a second read of the fixes; accepted.
