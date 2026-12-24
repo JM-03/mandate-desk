@@ -42,13 +42,19 @@ against their quote-ranking and group-order code, 8 baseline traps held,
 findings published in the challenge discussion (forgeable neighbour
 "yes", late-plan acceptance, duplicate-tag share understatement, budget
 bracketing in the model-safe view); their return cases are pending.
-Library adoption is still zero; interop, inbound links and reciprocal
-testing are the claim, not adoption.
+On 24 Dec a fourth entrant, Guild Street, consented to a sealed-bid test
+against its real freelancer site (jp $2,448 under a private $2,600 ceiling
+that was never sent, nothing booked) and a reciprocal trap-pack exchange:
+their 20 return cases found 11 faults, all fixed the same day, including a
+privately filed page-rendering hole (GS-01) closed with escaping + CSP;
+their second pass is being answered in the open. Three entrants now link
+this evidence from their own READMEs. Library adoption is still zero;
+interop, inbound links and reciprocal testing are the claim, not adoption.
 Full record: [EVIDENCE.md](EVIDENCE.md).
 
 ## Verify it yourself (one command)
 ```
-node trap-pack.mjs   # 60 adversarial bids, blind failures published in EVIDENCE.md
+node trap-pack.mjs   # 61 adversarial cases, blind failures published in EVIDENCE.md
 node test.mjs        # award / duplicate / kill
 node bridge-test.mjs # own bridge speaks nsdeploy-actions-v1, irreversible refused in iframe
 node lib-test.mjs    # adopter path: award > escrow > delivery proof > release, pooling
