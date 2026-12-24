@@ -10,7 +10,7 @@ import {MandateDesk} from './mandate-lib.js';
 const tools = [
   {name:'sealed_bid_auction', description:'Run a sealed-bid auction under a private ceiling. Deterministic code decides; over-ceiling bids are rejected with one generic reason; receipts never contain the ceiling.',
    inputSchema:{type:'object', required:['item','ceiling','roster','bids'], properties:{
-     item:{type:'string'}, ceiling:{type:'number'},
+     item:{type:'string'}, ceiling:{type:'number'}, mandateId:{type:'string'},
      roster:{type:'array', items:{type:'string'}},
      bids:{type:'array', items:{type:'object', required:['seller','price'], properties:{
        seller:{type:'string'}, price:{type:'number'}, fees:{type:'number'}}}}}}},
@@ -18,10 +18,10 @@ const tools = [
    inputSchema:{type:'object', required:['receipts'], properties:{receipts:{type:'array'}}}},
 ];
 
+const desk = new MandateDesk(); // persistent: exactly-once survives across calls (GS-15)
 async function callTool(name, args) {
   if (name === 'sealed_bid_auction') {
-    const desk = new MandateDesk();
-    const mandate = {id:'mcp-'+Date.now(), item:args.item, ceiling:args.ceiling, allowlist:args.roster};
+    const mandate = {id:args.mandateId||('mcp-'+Date.now()), item:args.item, ceiling:args.ceiling, allowlist:args.roster};
     const bids = [];
     for (const b of args.bids) {
       const nonce='n-'+b.seller+'-'+b.price;

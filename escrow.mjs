@@ -38,7 +38,7 @@ export class EscrowDesk extends MandateDesk{
   if(!e||e.state!=='FUNDED')
     return this.receipt('REFUND_REJECTED',{id:String(id),reason:'rejected'});
   e.state='REFUNDED';
-  return this.receipt('ESCROW_REFUNDED',{id,amount:e.amount});
+  return this.receipt('ESCROW_REFUNDED',{id,seller:e.seller,amount:e.amount});
  }
 }
 // x402 payment requirements for the winning amount (exact scheme).
@@ -56,7 +56,7 @@ export function poolShares(buyers,total){
  if(new Set(buyers.map(b=>b?.id)).size!==buyers.length) return null;
  const sum=buyers.reduce((a,b)=>a+(isFinite(b?.ceiling)?b.ceiling:0),0);
  if(sum<total||buyers.some(b=>typeof b?.id!=='string'||!b.id||!isFinite(b.ceiling)||b.ceiling<=0)) return null;
- const shares=buyers.map(b=>({id:b.id,share:Math.round(total*b.ceiling/sum*100)/100}));
+ const shares=buyers.map(b=>({id:b.id,share:Math.round(total/buyers.length*100)/100})); // equal split: proportional shares leaked ceilings (GS-05)
  const drift=Math.round((total-shares.reduce((a,s)=>a+s.share,0))*100)/100;
  shares[0].share=Math.round((shares[0].share+drift)*100)/100;
  if(shares.some((s,i)=>s.share>buyers[i].ceiling||s.share<=0)) return null;

@@ -231,3 +231,23 @@ total failed verification 3/3 (claim 3 held). Library adoption is
 still zero — this is a third consented interop plus a second
 reciprocal trap-pack exchange, not adoption. Their return cases
 against Mandate Desk are invited in issue #2.
+
+## Guild Street return cases (24 Dec 2026)
+Guild Street linked this test from its README ("Tested by another entry",
+leejpsd/guild-street) and posted 20 read-not-run return cases against
+d57036b (JM-03/mandate-desk#2). All 15 runnable predictions matched
+exactly when executed. Fixes landed same day: GS-13 concurrent decide
+double-award (mandate id claimed synchronously), GS-04 one bid per
+seller per round, GS-05 pool shares now equal-split (proportional shares
+leaked ceilings; pool refuses when equal share exceeds a ceiling),
+GS-06 currency mismatch rejected, GS-14 AWARD receipt binds mandate id
++ winning commit, GS-16 kill switch rechecked before award, GS-17
+malformed seller no longer throws, GS-19 refund receipt carries seller
+(score now drops), GS-02 consent shows literal query and amount-in-item
+is blocked, GS-07 peer fees/currency carried into bids, GS-15 MCP desk
+persistent with caller mandateId. Remaining, documented as limits:
+GS-03 probing across fresh mandate ids (counting is the only brake),
+GS-10 truncated chain, GS-11 rewritten chain/added fields, GS-18
+delivery proof not pre-committed at funding, GS-20 radar thresholds.
+GS-01 held back by reporter; private vulnerability reporting enabled.
+Third inbound README link; library adoption still 0.

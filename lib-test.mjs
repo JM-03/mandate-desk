@@ -17,7 +17,7 @@ const released=await desk.release(funded.data.id,await sha256(proof));
 console.assert(released.type==='ESCROW_RELEASED','release on proof');
 console.assert(await desk.verifyChain(),'receipt chain');
 const shares=poolShares([{id:'a',ceiling:50},{id:'b',ceiling:30}],64);
-console.assert(shares[0].share===40&&shares[1].share===24,'private-ceiling pooling');
+console.assert(shares===null,'equal-split pool refuses leak (GS-05)');
 console.assert(x402Requirements({amountUsd:35,payTo:'0xabc'}).amount==='35000000','x402 amount');
 console.assert(sellerScore(desk.receipts,'MetroPass').score===1,'seller score from receipts');
 console.assert(collusionRadar(desk.receipts).flag===false,'collusion radar quiet on honest history');

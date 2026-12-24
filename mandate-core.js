@@ -16,35 +16,39 @@ export class MandateDesk{
   if(this.stopped) return this.receipt('BLOCKED',{reason:'kill switch latched',epoch:this.epoch});
   // Snapshot mandate fields exactly once: a getter that mutates ceiling
   // between the gate check and the comparison must not raise the ceiling.
-  const mId=mandate?.id,mItem=mandate?.item,mCeiling=mandate?.ceiling,mAllow=mandate?.allowlist;
+  const mId=mandate?.id,mItem=mandate?.item,mCeiling=mandate?.ceiling,mAllow=mandate?.allowlist,mCur=mandate?.currency;
   // Mandate gate: a NaN/Infinity/missing ceiling must never award, and the
   // roster must be a non-empty array of seller names — a missing roster
   // used to award to anyone, a string roster matched by substring.
   if(typeof mId!=='string'||!mId||typeof mItem!=='string'||!mItem||typeof mCeiling!=='number'||!Number.isFinite(mCeiling)||mCeiling<=0||!Array.isArray(bids)||!Array.isArray(mAllow)||!mAllow.length||!mAllow.every(x=>typeof x==='string'&&x))
     return this.receipt('NO_AWARD',{reason:'invalid mandate'});
-  mandate={id:mId,item:mItem,ceiling:mCeiling,allowlist:[...mAllow]};
+  mandate={id:mId,item:mItem,ceiling:mCeiling,allowlist:[...mAllow],currency:typeof mCur==='string'&&mCur?mCur:'USD'};
   // Exactly-once per mandate, checked before any bid is evaluated so a
   // second run cannot be used to probe the ceiling either.
   if(this.seen.has(mandate.id)) return this.receipt('DUPLICATE_BLOCKED',{mandate:mandate.id});
-  const valid=[];
+  this.seen.add(mandate.id); // claim synchronously: concurrent decide() cannot double-award (GS-13)
+  const epochAtStart=this.epoch;
+  const valid=[]; const sellersSeen=new Set();
   for(const b of bids){
     // Typed-fact gate: seller text/numbers are data. Only cent-precise
     // positive prices and cent-precise non-negative fees may enter.
     // Every rejection carries the same generic reason: distinct reasons
     // (over-ceiling vs not-in-roster) would be a ceiling-probing oracle.
     // Snapshot bid fields exactly once for the same getter reason.
-    const seller=b?.seller,price=b?.price,fees=b?.fees??0,nonce=b?.nonce,commit=b?.commit;
-    if(!b||typeof b!=='object'||typeof seller!=='string'||!seller||seller!==seller.trim()||!isCentAmount(price)||price<0.01||!isCentAmount(fees)||fees<0||typeof nonce!=='string'||!nonce||typeof commit!=='string'){await this.receipt('BID_REJECTED',{seller:String(seller),reason:'rejected'});continue}
+    const seller=b?.seller,price=b?.price,fees=b?.fees??0,nonce=b?.nonce,commit=b?.commit,currency=b?.currency;
+    if(!b||typeof b!=='object'||typeof seller!=='string'||!seller||seller!==seller.trim()||!isCentAmount(price)||price<0.01||!isCentAmount(fees)||fees<0||typeof nonce!=='string'||!nonce||typeof commit!=='string'){await this.receipt('BID_REJECTED',{seller:typeof seller==='string'?seller:'invalid',reason:'rejected'});continue}
+    if(currency!==undefined&&currency!==(mandate.currency||'USD')){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
+    if(sellersSeen.has(seller)){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue} sellersSeen.add(seller);
     if(await sha256(JSON.stringify([seller,price,fees,mandate.item,nonce]))!==commit){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     const total=Math.round((price+fees)*100)/100;
     if(total>mandate.ceiling){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     if(!mandate.allowlist.includes(seller)){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     valid.push({seller,price,fees,nonce,commit,total});
   }
-  if(!valid.length) return this.receipt('NO_AWARD',{item:mandate.item});
+  if(this.stopped||this.epoch!==epochAtStart) return this.receipt('BLOCKED',{reason:'kill switch latched during decision',epoch:this.epoch});
+  if(!valid.length) return this.receipt('NO_AWARD',{item:mandate.item,mandate:mandate.id});
   valid.sort((a,b)=>a.total-b.total);
   const win=valid[0];
-  this.seen.add(mandate.id);
-  return this.receipt('AWARD',{item:mandate.item,seller:win.seller,total:win.total,approval:'human-required',orderTool:'absent-from-model'});
+  return this.receipt('AWARD',{mandate:mandate.id,commit:win.commit,item:mandate.item,seller:win.seller,total:win.total,approval:'human-required',orderTool:'absent-from-model'});
  }
 }
