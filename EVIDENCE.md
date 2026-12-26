@@ -255,3 +255,15 @@ Third inbound README link; library adoption still 0.
 ## GS-01 fixed (24 Dec 2026, Guild Street return cases)
 
 Guild Street filed GS-01 through private vulnerability reporting (10:32 WIB): a peer's product title was interpolated into `innerHTML`, so a hostile shop's title could run script on the desk page and read the ceiling field — the arbiter quarantined seller text, the page around it did not. Fixed same day: every peer-derived string rendered on the page (bid titles, peer names, notes/errors, manifest brand line, verdict/confirmation fields) now goes through an `esc()` HTML-escaper, and a CSP meta (`script-src-attr 'none'; object-src 'none'; base-uri 'none'`) forbids inline event handlers as a second layer. Regression case added to the trap pack (asserts `esc(b.title)`, no raw `${b.title}`, CSP present): **trap pack 61/61**, conformance 13/13. Guild Street published our fix result next to their cases and offered a second read of the fixes; accepted.
+
+## jp.guildstreet.site as a quote-only peer (code added, live run not recorded yet)
+The 24 Dec quote above used static GETs only: that site's `quote_work`
+action was not called. The live page can now call it. An item that says
+"front-end" is routed to jp.guildstreet.site. After the usual
+consent card, the page calls `quote_work` through that site's action
+bridge with exactly `{packageId, size}` (nsdeploy-actions-v1, a read).
+The action has no budget field and the ceiling is not sent. The price it
+returns is sealed and decided like any other bid. The site takes no
+booking, so an award there shows no Approve button. This is a call from
+the page's code, not from a model. Until a dated run is added here, no
+live result is claimed.

@@ -63,7 +63,7 @@ footer a{color:var(--accent);text-decoration:none}
 <div class="grid" id="run-section">
 <section class="card"><h2>1 · Create mandate</h2>
 <label for="item">What should the agent find?</label><input id="item" value="San Francisco museum pass">
-<div class="row" style="margin:8px 0 2px"><button class="ghost preset" data-item="San Francisco museum pass" data-city="San Francisco" data-ceiling="80">Museum pass</button><button class="ghost preset" data-item="linen towel" data-city="San Francisco" data-ceiling="80">Linen towel</button><button class="ghost preset" data-item="airport transfer" data-city="San Francisco" data-ceiling="80">Airport transfer</button></div>
+<div class="row" style="margin:8px 0 2px"><button class="ghost preset" data-item="San Francisco museum pass" data-city="San Francisco" data-ceiling="80">Museum pass</button><button class="ghost preset" data-item="linen towel" data-city="San Francisco" data-ceiling="80">Linen towel</button><button class="ghost preset" data-item="airport transfer" data-city="San Francisco" data-ceiling="80">Airport transfer</button><button class="ghost preset" data-item="standard front-end package" data-city="San Francisco" data-ceiling="2600">Front-end work</button></div>
 <p class="small" id="routeNote">Only peers that sell this kind of thing are contacted — a museum mandate never asks ride or linen shops to bid.</p>
 <label for="city">City</label><input id="city" value="San Francisco">
 <label for="ceiling">Private ceiling (USD) — never sent to peers</label><input id="ceiling" type="number" value="80">
@@ -97,7 +97,8 @@ const PEERS=[
  {name:'CityGlide Autonomous Fleet',origin:'https://pnrs.is-a.dev',bridge:'https://pnrs.is-a.dev/rides/bridge/action-bridge.html',manifest:'https://pnrs.is-a.dev/rides/agent-manifest.json'},
  {name:'Harbor Goods',origin:'https://harbor.tororank.com',bridge:'https://harbor.tororank.com/bridge/action-bridge.html',manifest:'https://harbor.tororank.com/agent-manifest.json'},
  {name:'Linen and Clay',origin:'https://linen.tororank.com',bridge:'https://linen.tororank.com/bridge/action-bridge.html',manifest:'https://linen.tororank.com/agent-manifest.json'},
- {name:'North Loom',origin:'https://north.tororank.com',bridge:'https://north.tororank.com/bridge/action-bridge.html',manifest:'https://north.tororank.com/agent-manifest.json'}
+ {name:'North Loom',origin:'https://north.tororank.com',bridge:'https://north.tororank.com/bridge/action-bridge.html',manifest:'https://north.tororank.com/agent-manifest.json'},
+ {name:'Eddy Lee, front-end developer',origin:'https://jp.guildstreet.site',bridge:'https://jp.guildstreet.site/bridge/action-bridge.html',manifest:'https://jp.guildstreet.site/agent-manifest.json'}
 ];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); // peer text is data, never markup (GS-01)
@@ -138,13 +139,15 @@ $('run').onclick=async()=>{
  const q=$('item').value.toLowerCase();
  const wantRide=/\b(ride|transfer|airport|taxi|car|shuttle)\b/.test(q);
  const wantExperience=/\b(museum|pass|ticket|tour|kayak|experience|activity|activities)\b/.test(q);
- const wantProduct=!wantRide&&!wantExperience;
+ const wantWork=/\bfront[- ]?end\b/.test(q);
+ const wantProduct=!wantRide&&!wantExperience&&!wantWork;
  const routed=[];
  if(wantExperience){routed.push('MetroPass Experiences');await collect(0,'search_experiences',{city:$('city').value,category:'all'},'search_experiences {city, category:"all"} — no max_price');}
  if(wantProduct){for(const i of [2,3,4]){routed.push(PEERS[i].name);await collect(i,'search_products',{query:$('item').value},'search_products {query: '+JSON.stringify($('item').value)+'} — no max_price');}}
  if(wantRide){routed.push('CityGlide Autonomous Fleet');await collect(1,'quote_transfer_service',{destination:$('city').value,airport_code:'SFO',passengers:1},'quote_transfer_service {destination: city, airport_code:"SFO", passengers:1}');}
+ if(wantWork){const args={packageId:'frontend',size:(q.match(/\b(small|standard|large)\b/)||['standard'])[0]};routed.push(PEERS[5].name);await collect(5,'quote_work',args,'quote_work '+JSON.stringify(args)+' — no max_price');}
  notes.push({peer:'routing',error:'contacted only: '+routed.join(', ')});
- const mandate={id:crypto.randomUUID(),item:$('item').value,ceiling:+$('ceiling').value,allowlist:['MetroPass','CityGlide','Harbor','Linen','North']};
+ const mandate={id:crypto.randomUUID(),item:$('item').value,ceiling:+$('ceiling').value,allowlist:['MetroPass','CityGlide','Harbor','Linen','North','Eddy']};
  const verdict=bids.length?await desk.decide(mandate,bids):await desk.receipt('NO_BIDS',{notes:notes.map(n=>n.peer)});
  const win=verdict.type==='AWARD'?verdict.data.total:null;
  $('verdict').innerHTML=verdict.type==='AWARD'
@@ -155,7 +158,9 @@ $('run').onclick=async()=>{
   return `<div class="bid ${isWin?'win':rej?'rej':''}"><div><b>${esc(b.title)}</b><div class="small">${esc(b.peer)}${rej?' · rejected: over private ceiling':isWin?' · winner':' · valid bid'}</div></div><div class="price">$${esc(b.price)}</div></div>`}).join('')
   +(notes.filter(n=>n.error).map(n=>`<div class="small warn">${esc(n.peer)}: ${esc(n.error)}</div>`).join(''));
  log({mandate:{item:mandate.item,ceiling:'private — never sent'},bidsReceived:bids.length,verdict,peerNotes:notes,receipts:desk.receipts});
- if(verdict.type==='AWARD'){
+ if(verdict.type==='AWARD'&&verdict.data.seller==='Eddy'){ // quote only: that site shares no booking action
+  const p=document.createElement('div');p.className='small';p.textContent='This site only quotes. Nothing was booked, and there is nothing to approve here.';$('bids').appendChild(p);
+ }else if(verdict.type==='AWARD'){
   const winner=shown.find(b=>b.price===verdict.data.total&&b.peer===verdict.data.seller);
   const btn=document.createElement('button');btn.className='primary';btn.style.marginTop='12px';
   const isShop=['Harbor','Linen','North'].includes(verdict.data.seller);btn.textContent=isShop?`Approve & open cart at ${verdict.data.seller}: ${winner?winner.title:''} — $${verdict.data.total}`:`Approve & book: ${winner?winner.title:verdict.data.seller} — $${verdict.data.total}`;
