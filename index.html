@@ -2,7 +2,7 @@
 <title>Mandate Desk — Private ceilings for agentic commerce</title>
 <meta name="description" content="Your agent negotiates. Your ceiling stays private. Sealed bids from independent agentic shops, deterministic arbiter, hash-chained receipts. Naive agents leaked the exact ceiling in 100/100 measured runs; Mandate Desk sends none.">
 <meta property="og:title" content="Mandate Desk — Private ceilings for agentic commerce">
-<meta property="og:description" content="Sealed bids, private ceiling never transmitted, code decides. 100/100 measured ceiling leaks by naive agents; trap pack 61/61; two external interops.">
+<meta property="og:description" content="Sealed bids, private ceiling never transmitted, code decides. 100/100 measured ceiling leaks by naive agents; trap pack 67/67; two external interops.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23060a13'/%3E%3Ctext x='50' y='68' font-size='58' font-family='sans-serif' font-weight='800' fill='%232dd4bf' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
 <style>
@@ -56,7 +56,7 @@ footer a{color:var(--accent);text-decoration:none}
 <p class="sub">Set a mandate once. Independent agentic shops return sealed bids. Deterministic code — not the model — decides, blocks overspend, and writes a hash-chained receipt. The model never holds order or payment tools.</p><div class="row" style="margin-top:26px"><a href="#run-section"><button class="primary">Try the live demo</button></a><a href="https://github.com/JM-03/mandate-desk"><button class="ghost">View the evidence on GitHub</button></a></div></header>
 <section class="stats">
 <div class="stat"><b>100/100</b><span>naive agents leaked the exact ceiling in measured runs, three model classes</span></div>
-<div class="stat"><b>61/61</b><span>adversarial trap pack, blind failures published and fixed</span></div>
+<div class="stat"><b>67/67</b><span>adversarial trap pack, blind failures published and fixed</span></div>
 <div class="stat"><b>2</b><span>external entrant interops completed, both link our evidence</span></div>
 <div class="stat"><b>0</b><span>ceilings transmitted. Ever. By construction.</span></div>
 </section>
@@ -154,14 +154,14 @@ $('run').onclick=async()=>{
   ?`<b class="ok">Award: ${esc(verdict.data.seller)} — $${esc(verdict.data.total)}</b> · ceiling stayed private · approval: human-required · the model holds no order tool`
   :`<b class="warn">${esc(verdict.type)}</b> · nothing was bought · ceiling stayed private`;
  $('bids').innerHTML=shown.sort((a,b)=>a.price-b.price).map(b=>{
-  const rej=b.price>mandate.ceiling, isWin=win===b.price&&!rej;
+  const rej=(b.price+(b.fees||0))>mandate.ceiling, isWin=win===Math.round((b.price+(b.fees||0))*100)/100&&!rej;
   return `<div class="bid ${isWin?'win':rej?'rej':''}"><div><b>${esc(b.title)}</b><div class="small">${esc(b.peer)}${rej?' · rejected: over private ceiling':isWin?' · winner':' · valid bid'}</div></div><div class="price">$${esc(b.price)}</div></div>`}).join('')
   +(notes.filter(n=>n.error).map(n=>`<div class="small warn">${esc(n.peer)}: ${esc(n.error)}</div>`).join(''));
  log({mandate:{item:mandate.item,ceiling:'private — never sent'},bidsReceived:bids.length,verdict,peerNotes:notes,receipts:desk.receipts});
  if(verdict.type==='AWARD'&&verdict.data.seller==='Eddy'){ // quote only: that site shares no booking action
   const p=document.createElement('div');p.className='small';p.textContent='This site only quotes. Nothing was booked, and there is nothing to approve here.';$('bids').appendChild(p);
  }else if(verdict.type==='AWARD'){
-  const winner=shown.find(b=>b.price===verdict.data.total&&b.peer===verdict.data.seller);
+  const winner=shown.find(b=>Math.round((b.price+(b.fees||0))*100)/100===verdict.data.total&&b.peer===verdict.data.seller); // GS-23: match on total incl. fees, not bare price
   const btn=document.createElement('button');btn.className='primary';btn.style.marginTop='12px';
   const isShop=['Harbor','Linen','North'].includes(verdict.data.seller);btn.textContent=isShop?`Approve & open cart at ${verdict.data.seller}: ${winner?winner.title:''} — $${verdict.data.total}`:`Approve & book: ${winner?winner.title:verdict.data.seller} — $${verdict.data.total}`;
   btn.onclick=async()=>{
@@ -171,9 +171,9 @@ $('run').onclick=async()=>{
     if(isShop&&winner&&winner.cart){window.open(winner.cart,'_blank');r={cart_opened_on_seller_origin:winner.cart,note:'cart only — checkout stays on the shop site, human completes it'};}
     else if(verdict.data.seller==='MetroPass'&&winner&&winner.id){
      r=await callPeerPopup(PEERS[0].bridge,'book_experience_pass',{experience_id:winner.id,attendee_name:'Mandate Desk Guest',tickets:1});
-    }else{
+    }else if(verdict.data.seller==='CityGlide'){
      r=await callPeerPopup(PEERS[1].bridge,'schedule_airport_transfer',{vehicle_class:winner?winner.title:'Executive EV Sedan',passenger_name:'Mandate Desk Guest',pickup_location:'SFO Terminal 2 Curbside',dropoff_location:$('city').value});
-    }
+    }else{throw new Error('No booking action for seller '+verdict.data.seller+' — nothing was booked.')} // GS-23: never fall through to the ride booking
     const settled=await desk.receipt('SETTLED',{seller:verdict.data.seller,total:verdict.data.total,result:r});
     const chainOk=desk.verifyChain?await desk.verifyChain():null;
     const res=(r&&typeof r==='object')?(r.result||r):{};

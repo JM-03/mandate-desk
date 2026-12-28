@@ -276,3 +276,21 @@ README ("Tested by other entries", e37e229) and in
 interop/mandate-desk-calls-us/. Their words, and ours: this is not
 adoption — they wrote the change and made the visit. Library adoption
 is still 0.
+
+## Guild Street second read: GS-23/24/26/27/28 fixed (28 Dec 2026)
+
+Five faults from Guild Street's second read, fixed and regression-tested:
+GS-23 the page matched the winning bid on bare price, so an award whose
+total included fees found no winner and Approve fell through to the ride
+booking — winner now matches on total incl. fees and the ride booking is
+CityGlide-only, any other seller throws instead of booking. GS-24 a junk
+bid in another seller's name consumed that seller's one-bid slot — the
+slot is now claimed only by a sealed, roster bid. GS-26 two concurrent
+receipt writes could read the same prev and fork the chain — receipt
+writes are queued on one promise. GS-27 the MCP server dropped bid
+currency, comparing EUR as dollars — currency is in the schema and
+carried through to decide(). GS-28 one malformed bid threw inside the MCP
+loop and killed the round — malformed bids pass through to decide() for a
+rejection receipt. Trap pack 67/67 (6 new cases), conformance 13/13,
+bridge 7/7, MCP checked live: malformed + EUR bids rejected, honest bid
+awarded, duplicate blocked, chain valid.

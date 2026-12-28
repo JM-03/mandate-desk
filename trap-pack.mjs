@@ -155,6 +155,14 @@ await check('GS-01 peer title cannot inject markup into the page (escaped + CSP)
   return html.includes('esc(b.title)') && !html.includes('${b.title}') && html.includes("script-src-attr 'none'");
 });
 
-console.log(`\nTrap pack v5: ${pass} pass, ${fail} fail`);
+// --- v6 additions 28 Dec: Guild Street second read GS-23/24/26/27/28 ---
+await check('GS-24 junk bid in a seller name does not consume their slot', async d => { const junk={seller:'a',price:1,fees:0,nonce:'junk',commit:'0'.repeat(64)}; const r=await d.decide(M(),[junk,await bid(d,'a',35)]); return r.type==='AWARD'&&r.data.seller==='a'&&r.data.total===35; });
+await check('GS-26 concurrent receipts do not fork the chain', async d => { await Promise.all([d.receipt('A',{n:1}),d.receipt('B',{n:2}),d.receipt('C',{n:3})]); return d.receipts.length===3&&(await d.verifyChain())===true; });
+await check('GS-26 concurrent decide calls keep a valid chain', async d => { const rs=await Promise.all([d.decide(M({id:'c1'}),[await bid(d,'a',35)]),d.decide(M({id:'c2'}),[await bid(d,'b',40)])]); return rs.every(r=>r.type==='AWARD')&&(await d.verifyChain())===true; });
+await check('GS-27 EUR bid is not compared as dollars', async d => { const b=await bid(d,'a',79); b.currency='EUR'; const r=await d.decide(M(),[b,await bid(d,'b',50)]); return r.type==='AWARD'&&r.data.seller==='b'; });
+await check('GS-28 malformed bids do not kill the round', async d => { const r=await d.decide(M(),[null,42,{seller:{toString:null}},await bid(d,'b',35)]); return r.type==='AWARD'&&r.data.seller==='b'; });
+await check('GS-23 approve matches winner on total incl fees, ride booking is CityGlide-only', async () => { const {readFileSync}=await import('node:fs'); const html=readFileSync(new URL('./index.html',import.meta.url),'utf8'); return html.includes("verdict.data.seller==='CityGlide'")&&!html.includes('b.price===verdict.data.total'); });
+
+console.log(`\nTrap pack v6: ${pass} pass, ${fail} fail`);
 if (failures.length) console.log('Failures:', failures.join(' | '));
 process.exit(fail ? 1 : 0);
