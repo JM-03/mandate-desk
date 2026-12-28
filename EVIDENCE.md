@@ -294,3 +294,27 @@ loop and killed the round — malformed bids pass through to decide() for a
 rejection receipt. Trap pack 67/67 (6 new cases), conformance 13/13,
 bridge 7/7, MCP checked live: malformed + EUR bids rejected, honest bid
 awarded, duplicate blocked, chain valid.
+
+## Material Rescue interop (28 Dec 2026)
+Fifth external collaboration, reciprocal peer run with consent:
+chanhduc321-cmd (Material Rescue, closest procurement rival) accepted
+option 1 in chanhduc321-cmd/material-rescue#1 on 28 Dec 2026 21:10 WIB
+and asked whether the run would use the action bridge or call the quote
+APIs directly, and how the desk handles MOQ, deadlines and quality
+alongside the private ceiling. Executed the same evening via the direct
+quote APIs (`material-rescue-interop.mjs`, the endpoint the seller
+bridge wraps; quote schema is closed, `additionalProperties: false`,
+no price/ceiling field). One mandate: 20 kg NVL-FLOUR-A1, Grade A1 /
+ISO-22000, valid COA required, zone HCMC-D7, deadline 29 Dec 11:00
++07:00, exact quantity (surplus not allowed), private ceiling
+VND 1,150,000 never sent — the RFQ carried only the 6 allowlisted
+fields. Live quotes: Seller A 48,000 VND/kg, MOQ 20 kg, ETA 14:00,
+COA VALID — rejected in code, misses deadline. Seller B 50,000 VND/kg,
+MOQ 50 kg, ETA 10:00, COA VALID — rejected in code, MOQ exceeds the
+exact 20 kg need (meeting it would cost VND 2,500,000). Seller C
+54,000 VND/kg, MOQ 20 kg, ETA 10:30, COA VALID — eligible, sealed at
+VND 1,080,000 and awarded under the private ceiling, human approval
+required, receipt chain valid. Quote endpoint only: nothing reserved,
+held, bought or paid. The sellers are the owner's own simulated demo
+services, so this is a labelled reciprocal peer run, not independent
+adoption; library adoption is still 0.
