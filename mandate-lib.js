@@ -39,7 +39,7 @@ export class MandateDesk{
     // Snapshot bid fields exactly once for the same getter reason.
     const seller=b?.seller,price=b?.price,fees=b?.fees??0,nonce=b?.nonce,commit=b?.commit,currency=b?.currency;
     if(!b||typeof b!=='object'||typeof seller!=='string'||!seller||seller!==seller.trim()||!isCentAmount(price)||price<0.01||!isCentAmount(fees)||fees<0||typeof nonce!=='string'||!nonce||typeof commit!=='string'){await this.receipt('BID_REJECTED',{seller:typeof seller==='string'?seller:'invalid',reason:'rejected'});continue}
-    if((currency??'USD')!==(mandate.currency||'USD')){await // GS-06: no-currency bid is USD only this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
+    if((currency??'USD')!==(mandate.currency||'USD')){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     if(await sha256(JSON.stringify([seller,price,fees,mandate.item,nonce,currency??'USD']))!==commit){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     if(!mandate.allowlist.includes(seller)){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     // One bid per seller per round (GS-04), but the slot is claimed only
