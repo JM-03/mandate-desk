@@ -114,7 +114,7 @@ function titledBids(peer,value){
  walk(value);return out.slice(0,6);
 }
 $('run').onclick=async()=>{
- if(/\$\s?\d|\bunder\s+\d/i.test($('item').value+' '+$('city').value)||$('item').value.includes($('ceiling').value)||$('city').value.includes($('ceiling').value)){$('verdict').innerHTML='<b class="warn">Remove the amount from the item text — it would be sent to shops as the search query.</b>';return}
+ const _txt=$('item').value+' '+$('city').value,_ceil=$('ceiling').value,_fmt=Number(_ceil).toLocaleString('en-US');if(/\$\s?\d|\bunder\s+\d|\bmax(?:imum)?\s+[\d,]/i.test(_txt)||_txt.includes(_ceil)||_txt.includes(_fmt)){$('verdict').innerHTML='<b class="warn">Remove the amount from the item text — it would be sent to shops as the search query.</b>';return}
  $('verdict').textContent='Waiting for consent…';$('bids').innerHTML='';
  const bids=[],notes=[],shown=[];
  const collect=async(peerIdx,tool,args,label)=>{
