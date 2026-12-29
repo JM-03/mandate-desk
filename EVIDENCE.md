@@ -318,3 +318,7 @@ required, receipt chain valid. Quote endpoint only: nothing reserved,
 held, bought or paid. The sellers are the owner's own simulated demo
 services, so this is a labelled reciprocal peer run, not independent
 adoption; library adoption is still 0.
+
+## Mendby / Accord trap-pack exchange (30 Dec 2026)
+
+Read-not-run analysis published on works-on-my-box/mendby#1 (comment 8194543014) against main 87f4297: 13 written predictions — order-swap held by reading (about misfit), credential-expiry-before-finish refused, duplicate ids rejected, unknown hours fail closed; design limits: private limit narrowed to chosen price, self-written statement day, earliest-finish rank; fault predictions: second-visit finish day not covered by access answers, same-day past slot still candidate, verifyReceipt hash/choice separate, sub-cent prices accepted, stale deadline stops constraining. Corrections invited. Interop vs sample contractors still offered, ceiling never sent. Reciprocal peer, not adoption.
