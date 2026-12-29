@@ -165,6 +165,7 @@ $('run').onclick=async()=>{
   const btn=document.createElement('button');btn.className='primary';btn.style.marginTop='12px';
   const isShop=['Harbor','Linen','North'].includes(verdict.data.seller);btn.textContent=isShop?`Approve & open cart at ${verdict.data.seller}: ${winner?winner.title:''} — $${verdict.data.total}`:`Approve & book: ${winner?winner.title:verdict.data.seller} — $${verdict.data.total}`;
   btn.onclick=async()=>{
+   if(desk.stopped){$('verdict').innerHTML='<b class="warn">Kill switch latched — approval blocked, nothing booked.</b>';return;} // GS-16: approve must check kill switch
    btn.disabled=true;btn.textContent='Opening seller confirmation window…';
    try{
     let r;
