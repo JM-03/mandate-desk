@@ -9,7 +9,7 @@ import {MandateDesk} from './mandate-lib.js';
 
 const tools = [
   {name:'sealed_bid_auction', description:'Run a sealed-bid auction under a private ceiling. Deterministic code decides; over-ceiling bids are rejected with one generic reason; receipts never contain the ceiling.',
-   inputSchema:{type:'object', required:['item','ceiling','roster','bids'], properties:{
+   inputSchema:{type:'object', required:['item','ceiling','mandateId','roster','bids'], properties:{
      item:{type:'string'}, ceiling:{type:'number'}, mandateId:{type:'string'}, currency:{type:'string'},
      roster:{type:'array', items:{type:'string'}},
      bids:{type:'array', items:{type:'object', required:['seller','price'], properties:{
@@ -21,7 +21,8 @@ const tools = [
 const desk = new MandateDesk(); // persistent: exactly-once survives across calls (GS-15)
 async function callTool(name, args) {
   if (name === 'sealed_bid_auction') {
-    const mandate = {id:args.mandateId||('mcp-'+Date.now()), item:args.item, ceiling:args.ceiling, allowlist:args.roster, currency:args.currency};
+    if (typeof args.mandateId!=='string'||!args.mandateId) return {error:'mandateId is required: exactly-once is keyed on it, a retry with the same mandateId cannot award twice'};
+    const mandate = {id:args.mandateId, item:args.item, ceiling:args.ceiling, allowlist:args.roster, currency:args.currency};
     const bids = [];
     for (const b of Array.isArray(args.bids)?args.bids:[]) {
       // A malformed bid is passed through for decide() to reject with a
