@@ -13,7 +13,7 @@ export class MandateDesk{
  // Sealed bid: commit binds seller, price, fees and item scope before reveal;
  // changing fees or replaying the bid for another item breaks the seal.
  // The private ceiling is never an input to the seal and never leaves the buyer.
- async sealBid(seller,price,nonce,fees=0,scope=''){return{seller,commit:await sha256(JSON.stringify([seller,price,fees,scope,nonce]))}}
+ async sealBid(seller,price,nonce,fees=0,scope='',currency='USD'){return{seller,commit:await sha256(JSON.stringify([seller,price,fees,scope,nonce,currency]))}}
  async decide(mandate,bids){
   if(this.stopped) return this.receipt('BLOCKED',{reason:'kill switch latched',epoch:this.epoch});
   // Snapshot mandate fields exactly once: a getter that mutates ceiling
@@ -39,8 +39,8 @@ export class MandateDesk{
     // Snapshot bid fields exactly once for the same getter reason.
     const seller=b?.seller,price=b?.price,fees=b?.fees??0,nonce=b?.nonce,commit=b?.commit,currency=b?.currency;
     if(!b||typeof b!=='object'||typeof seller!=='string'||!seller||seller!==seller.trim()||!isCentAmount(price)||price<0.01||!isCentAmount(fees)||fees<0||typeof nonce!=='string'||!nonce||typeof commit!=='string'){await this.receipt('BID_REJECTED',{seller:typeof seller==='string'?seller:'invalid',reason:'rejected'});continue}
-    if(currency!==undefined&&currency!==(mandate.currency||'USD')){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
-    if(await sha256(JSON.stringify([seller,price,fees,mandate.item,nonce]))!==commit){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
+    if((currency??'USD')!==(mandate.currency||'USD')){await // GS-06: no-currency bid is USD only this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
+    if(await sha256(JSON.stringify([seller,price,fees,mandate.item,nonce,currency??'USD']))!==commit){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     if(!mandate.allowlist.includes(seller)){await this.receipt('BID_REJECTED',{seller,reason:'rejected'});continue}
     // One bid per seller per round (GS-04), but the slot is claimed only
     // by a sealed, roster bid: a junk bid in another seller's name must
