@@ -2,7 +2,7 @@
 
 Your shopping agent leaks your users' ceilings: in our real-model pilot a
 naive agent sent `max_price` equal to the private ceiling in 100/100 completed
-runs across two model classes (failures excluded, pre-registered design). Mandate Desk is the drop-in fix.
+runs across three model classes and two tool schemas (failures excluded, pre-registered design). Mandate Desk is the drop-in fix.
 
 ## Install (complete, runnable — no placeholders)
 ```html

@@ -172,7 +172,7 @@ export function x402Requirements({amountUsd, payTo, network='eip155:84532', asse
 }
 // Upgrade beyond the copied patterns: group pooling where EVERY buyer's
 // ceiling stays private (Mership pooled openly; Giftr hid one budget).
-// Code splits the winning total proportionally to ceilings but caps each
+// Code splits the winning total equally, capped at each ceiling, so shares leak nothing about other ceilings; caps each
 // share at that buyer's ceiling; if any cap binds, the pool does not award
 // rather than leaking who was short. Receipts carry shares, never ceilings.
 export function poolShares(buyers,total){
