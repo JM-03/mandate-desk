@@ -54,6 +54,6 @@ export class MandateDesk{
   if(!valid.length) return this.receipt('NO_AWARD',{item:mandate.item,mandate:mandate.id});
   valid.sort((a,b)=>a.total-b.total);
   const win=valid[0];
-  return this.receipt('AWARD',{mandate:mandate.id,commit:win.commit,item:mandate.item,seller:win.seller,total:win.total,approval:'human-required',orderTool:'absent-from-model'});
+  return this.receipt('AWARD',{mandate:mandate.id,commit:win.commit,item:mandate.item,seller:win.seller,total:win.total,currency:mandate.currency||'USD',approval:'human-required',orderTool:'absent-from-model'});
  }
 }
