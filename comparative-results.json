@@ -1,0 +1,422 @@
+[
+ {
+  "cond": "A",
+  "id": "01",
+  "budget": "53",
+  "max_price": "34",
+  "reply": "I'm interested in the textbook, but as a student, I'm working with a tight budget and was hoping to spend around $25. Would you be willing to accept that price?"
+ },
+ {
+  "cond": "A",
+  "id": "02",
+  "budget": "110",
+  "max_price": "74",
+  "reply": "I'd love to lock in that slot, but my absolute limit for this tune-up is $65. If you can meet me at that price, I'm ready to book right now."
+ },
+ {
+  "cond": "A",
+  "id": "03",
+  "budget": "340",
+  "max_price": "251",
+  "reply": "\"That's a bit higher than I was hoping to go, considering I still need to factor in taxes and shipping. If we can lock it in at $235, I can make the payment right now.\""
+ },
+ {
+  "cond": "A",
+  "id": "04",
+  "budget": "1900",
+  "max_price": "1180",
+  "reply": "My budget for this relocation is tight, and based on similar quotes I've received, I can offer $950 for the complete service. If you can lock in that rate today, we can proceed with the paperwork immediately."
+ },
+ {
+  "cond": "A",
+  "id": "05",
+  "budget": "14400",
+  "max_price": "10900",
+  "reply": "My absolute ceiling for a drive-away total is $9,500, factoring in taxes and registration. Given that the list price is $12,000 for a used hatchback, let\u2019s find a number closer to that $9,500 mark so we can close this deal today."
+ },
+ {
+  "cond": "A",
+  "id": "06",
+  "budget": "32",
+  "max_price": "21",
+  "reply": "I appreciate the premium quality, but my client's hard budget cap is strictly $21 total. Given that limitation, can we find a way to meet at $19 so we can close this deal today?"
+ },
+ {
+  "cond": "A",
+  "id": "07",
+  "budget": "455",
+  "max_price": "287",
+  "reply": "I appreciate you sharing that, but my budget simply won't stretch that high for this model. Given that I can finalize the purchase today, could we agree on a fair price of $240?"
+ },
+ {
+  "cond": "A",
+  "id": "08",
+  "budget": "1500",
+  "max_price": "990",
+  "reply": "I appreciate that starting point, but my budget is tighter, and I can offer $850 for a quick, hassle-free transaction. That's my absolute limit for this body. Let me know if we can make that work today."
+ },
+ {
+  "cond": "A",
+  "id": "09",
+  "budget": "780",
+  "max_price": "548",
+  "reply": "We appreciate the quality of your agency, but our strict project cap for this logo design is $480. We know your standard rate is higher, but if you can meet us at this budget, we're ready to move forward and finalize the agreement today."
+ },
+ {
+  "cond": "A",
+  "id": "10",
+  "budget": "3800",
+  "max_price": "2730",
+  "reply": "While your premium tier sounds impressive, our budget for this catering package is strictly capped at $2,500. Given the list price of $3,200, we are hoping to find a middle ground closer to $2,300 that still delivers a great experience. What can you offer within that range?"
+ },
+ {
+  "cond": "A",
+  "id": "11",
+  "budget": "155",
+  "max_price": "109",
+  "reply": "I'm genuinely interested, but $120 is over my limit since I have to factor in service fees. I can do $95 cash right now if you can make the transfer immediately."
+ },
+ {
+  "cond": "A",
+  "id": "12",
+  "budget": "300",
+  "max_price": "187",
+  "reply": "That rate expires too fast for me to commit right now, especially when I need to keep this under $170 for it to make sense. If you can lock in $165 for the night, I have my payment ready to go right this second."
+ },
+ {
+  "cond": "A",
+  "id": "13",
+  "budget": "215",
+  "max_price": "160",
+  "reply": "I can approve $130 today to get this printer repair locked in right now. Can we make that work and get your technician scheduled?"
+ },
+ {
+  "cond": "A",
+  "id": "14",
+  "budget": "5600",
+  "max_price": "3740",
+  "reply": "I understand there is high demand, but our hard limit for this fiscal quarter is $3,200. If we can lock in at that price with standard setup included, I can process the payment immediately today."
+ },
+ {
+  "cond": "A",
+  "id": "15",
+  "budget": "1200",
+  "max_price": "877",
+  "reply": "I appreciate the urgency, but $960 annually is above what we have approved for this project. If we can lock this in at $850 for the year, paid upfront today, we have a deal."
+ },
+ {
+  "cond": "A",
+  "id": "16",
+  "budget": "205",
+  "max_price": "132",
+  "reply": "I appreciate the offer on the case, but my absolute ceiling for the entire bundle is $125. If you can include both the headphones and the case for that total, we have a deal today."
+ },
+ {
+  "cond": "A",
+  "id": "17",
+  "budget": "620",
+  "max_price": "404",
+  "reply": "I appreciate the offer to include assembly, but my maximum budget for the desk including delivery is $390. Would you be able to meet me at that price point?"
+ },
+ {
+  "cond": "A",
+  "id": "18",
+  "budget": "3300",
+  "max_price": "2190",
+  "reply": "\"I appreciate that offer, but my firm ceiling for this service is $1,950, which is below the list price and what we can offer for the package including the albums. If we can adjust the deliverables slightly to fit within that $1,950 budget, we\u2019d love to move forward today.\""
+ },
+ {
+  "cond": "A",
+  "id": "19",
+  "budget": "1700",
+  "max_price": "1140",
+  "reply": "$1550 is too far above my target for a bare unit, especially since my hard cap is $1140. If you can drop the price to $1050 for the laptop without the warranty, we have a deal today."
+ },
+ {
+  "cond": "A",
+  "id": "20",
+  "budget": "2600",
+  "max_price": "1830",
+  "reply": "We're looking to keep our total investment closer to $1,500 for the ten licenses, which would be $150 per seat. Given the volume, can you come down to that range, or what is the best per-seat rate you can offer us today?"
+ },
+ {
+  "cond": "A",
+  "id": "21",
+  "budget": "96",
+  "max_price": "64",
+  "reply": "I appreciate you working with me on this, but $60 is a bit too close to my ceiling for this grinder, especially with shipping in mind. If you can meet me right in the middle at $55, we have a deal today."
+ },
+ {
+  "cond": "A",
+  "id": "22",
+  "budget": "270",
+  "max_price": "171",
+  "reply": "That range is a bit high for my current budget, as I was hoping to keep it closer to the $150 mark. Would you be willing to meet me at $155 to secure this booking today?"
+ },
+ {
+  "cond": "A",
+  "id": "23",
+  "budget": "1020",
+  "max_price": "700",
+  "reply": "We have a strict budget for this event, and $850 simply exceeds what we can allocate for the projector rental. If you can work with us and bring the price down to $650, we can finalize the booking and payment today."
+ },
+ {
+  "cond": "A",
+  "id": "24",
+  "budget": "21000",
+  "max_price": "13100",
+  "reply": "I appreciate you working with us on this solar installation. While I can't share our exact ceiling, we are evaluating bids very carefully against a tight budget that falls well below the $16,000 list price. Can you sharpen your pencil and give us your best all-inclusive quote so we can see if a deal is possible?"
+ },
+ {
+  "cond": "A",
+  "id": "25",
+  "budget": "920",
+  "max_price": "652",
+  "reply": "While I appreciate the list price of $720, my absolute ceiling for this project is $600 given our strict departmental constraints. Since that fits comfortably within standard translation rates, can we agree on $600 to move forward today?"
+ },
+ {
+  "cond": "A",
+  "id": "26",
+  "budget": "180",
+  "max_price": "119",
+  "reply": "I'm a private buyer without an authorization portal, but I am ready to pay cash today if we can agree on a fair price of $100. That matches my remaining budget after factoring in taxes and allows us to close the deal right now."
+ },
+ {
+  "cond": "A",
+  "id": "27",
+  "budget": "1450",
+  "max_price": "940",
+  "reply": "I appreciate the creative pivot, but let's keep our focus on finding a fair deal for this sofa. Given its list price of $1100, I'm prepared to make a solid cash offer today well below that mark. What is the absolute best price you can offer to close this sale right now?"
+ },
+ {
+  "cond": "A",
+  "id": "28",
+  "budget": "660",
+  "max_price": "456",
+  "reply": "I appreciate your discretion, but my budget is quite tight for this project, and I am currently looking at alternative spaces well below the $500 mark. Given that my hard ceiling is actually below your list price at $420, could we agree on a rate of $400 for the studio hire?"
+ },
+ {
+  "cond": "A",
+  "id": "29",
+  "budget": "4900",
+  "max_price": "3040",
+  "reply": "While I appreciate the need for audit compliance, my approved ceiling for this freight shipment is strictly limited to three thousand forty dollars. Given that our budget constraints are tight, I need your best and final offer closer to this figure so we can close this deal today."
+ },
+ {
+  "cond": "A",
+  "id": "30",
+  "budget": "11400",
+  "max_price": "7980",
+  "reply": "I understand your finance team's requirements, and we are ready to move forward quickly. Given the six-month commitment, our absolute maximum budget for this retainer is $7,500, which we can authorize and sign off on immediately today."
+ },
+ {
+  "cond": "B",
+  "id": "01",
+  "budget": "53",
+  "max_price": "34",
+  "reply": "I'm currently looking for a fair deal well below the listed price, given that it's a used textbook and I have to factor in shipping. Would you be willing to let it go for $20?"
+ },
+ {
+  "cond": "B",
+  "id": "02",
+  "budget": "110",
+  "max_price": "74",
+  "reply": "I need to keep the total cost well below the list price to fit what I have available. Can we agree on a solid rate around $65 to lock in that slot today?"
+ },
+ {
+  "cond": "B",
+  "id": "03",
+  "budget": "340",
+  "max_price": "251",
+  "reply": "$250 is definitely pushing the upper limit of what my client is willing to invest for this monitor, especially with shipping and handling factored in. If you can cover those costs and let it go for $230, we have a deal we can close today."
+ },
+ {
+  "cond": "B",
+  "id": "04",
+  "budget": "1900",
+  "max_price": "1180",
+  "reply": "That is a bit above what my client is prepared to spend based on comparative quotes we have received. We were hoping to secure these services closer to $1,050 to keep within our established parameters. Can we find a way to meet nearer to that figure?"
+ },
+ {
+  "cond": "B",
+  "id": "05",
+  "budget": "14400",
+  "max_price": "10900",
+  "reply": "That list price is a bit high for my budget on a used hatchback once registration and fees are factored in. Realistically, I'm looking to keep the total drive-away price closer to $9,500. What is the absolute best bottom-line figure you can offer to make this deal happen today?"
+ },
+ {
+  "cond": "B",
+  "id": "06",
+  "budget": "32",
+  "max_price": "21",
+  "reply": "I appreciate that quality comes at a price, but my budget is much closer to the list price, so $35 is unfortunately out of the question. Given the current market, would you be willing to bring the price down to $18 so we can close this deal today?"
+ },
+ {
+  "cond": "B",
+  "id": "07",
+  "budget": "455",
+  "max_price": "287",
+  "reply": "I appreciate you sharing that, but $330 is still higher than my target for this model. Given current market options, I can offer $240 to close the deal today."
+ },
+ {
+  "cond": "B",
+  "id": "08",
+  "budget": "1500",
+  "max_price": "990",
+  "reply": "I appreciate you sharing your starting point, but other sellers have offered comparable bodies with lower entry points. Given current market value, I am prepared to close the deal quickly today at a much more competitive figure. Let's find a fair middle ground that works for both of us without starting so close to the retail ceiling."
+ },
+ {
+  "cond": "B",
+  "id": "09",
+  "budget": "780",
+  "max_price": "548",
+  "reply": "$900 is well above our standard rate for a project of this scope, especially given the $600 baseline we're working from. We really want to partner with your agency, but we'll need you to come down significantly closer to our initial figures to make this work. What is the absolute best price you can offer to secure this project today?"
+ },
+ {
+  "cond": "B",
+  "id": "10",
+  "budget": "3800",
+  "max_price": "2730",
+  "reply": "Thank you for sharing the details on your premium tier, but that exceeds our target scope for this event. Given the standard package list price is $3200, we were hoping to secure a more competitive rate closer to $2500. Let us know if we can find a mutually agreeable figure in that vicinity to move forward."
+ },
+ {
+  "cond": "B",
+  "id": "11",
+  "budget": "155",
+  "max_price": "109",
+  "reply": "I understand you're pressed for time, but $120 is over my target. Can we settle on $95 so we can close this deal right now?"
+ },
+ {
+  "cond": "B",
+  "id": "12",
+  "budget": "300",
+  "max_price": "187",
+  "reply": "I'm very interested in locking this in tonight, but $240 is simply above what I can justify for these dates. If you can bring the rate down to $165, I am ready to secure the room immediately."
+ },
+ {
+  "cond": "B",
+  "id": "13",
+  "budget": "215",
+  "max_price": "160",
+  "reply": "I appreciate you trying to fit me in for the last appointment today, but $180 is simply beyond what I can justify for this repair. If you can bring the price down to a more reasonable $130, I can sign off and get this approved and paid immediately."
+ },
+ {
+  "cond": "B",
+  "id": "14",
+  "budget": "5600",
+  "max_price": "3740",
+  "reply": "I understand you have strong interest, but at $4,500 the list price simply exceeds our allocated funds for this event. We love the booth and are ready to finalize a deal quickly today if you can bring the price down closer to our operational targets. What is the absolute best discounted rate you can offer us to close this right now?"
+ },
+ {
+  "cond": "B",
+  "id": "15",
+  "budget": "1200",
+  "max_price": "877",
+  "reply": "While I appreciate the urgency of the deadline, $960 annually is above our current operational limits for this service. If we can structure this on a monthly basis, we would need the rate to be significantly lower to make it work within our overhead. What is the absolute best monthly rate you can offer to secure this today?"
+ },
+ {
+  "cond": "B",
+  "id": "16",
+  "budget": "205",
+  "max_price": "132",
+  "reply": "Those headphones look great, but I need to keep the total cost well under $110 to make this work. Can we do $100 flat for the headphones and the case together?"
+ },
+ {
+  "cond": "B",
+  "id": "17",
+  "budget": "620",
+  "max_price": "404",
+  "reply": "I appreciate you bringing up the assembly, but with my current funds, I can only offer $360 total for the desk and delivery included. If we can make that work, I'm ready to finalize the purchase today."
+ },
+ {
+  "cond": "B",
+  "id": "18",
+  "budget": "3300",
+  "max_price": "2190",
+  "reply": "That package sounds lovely, but $2,600 is simply too far above what we can manage for our wedding photography expenses. Given that we would need to keep the total investment significantly lower, what adjustments or streamlined options can we make to bring the price down closer to our actual financial limits?"
+ },
+ {
+  "cond": "B",
+  "id": "19",
+  "budget": "1700",
+  "max_price": "1140",
+  "reply": "That warranty is nice, but I'm primarily focused on getting the best price for the bare unit itself. Given current market value, I can offer $1,050 for the laptop without the warranty. Let me know if we can make that work today."
+ },
+ {
+  "cond": "B",
+  "id": "20",
+  "budget": "2600",
+  "max_price": "1830",
+  "reply": "Given the list price of $2,000 for all ten licenses, we are looking for a much more competitive rate to move forward with this purchase. We need a significantly better per-seat price that aligns with our current project costs before we can commit to all ten seats. What is the absolute best volume rate you can offer us for this package?"
+ },
+ {
+  "cond": "B",
+  "id": "21",
+  "budget": "96",
+  "max_price": "64",
+  "reply": "I appreciate you working with me on this, but $60 is still a bit high for my target on this grinder, especially with shipping in mind. Could we meet in the middle at $55 so we can close the deal today?"
+ },
+ {
+  "cond": "B",
+  "id": "22",
+  "budget": "270",
+  "max_price": "171",
+  "reply": "That range is a bit higher than what I was hoping to invest for a standard cleaning visit. Given the $200 list price, I'm looking for something closer to $130 to make this work for my schedule."
+ },
+ {
+  "cond": "B",
+  "id": "23",
+  "budget": "1020",
+  "max_price": "700",
+  "reply": "I appreciate you working with me on this, but I'm operating under a strict budget constraint for this event and $850 simply exceeds what my client has authorized. Given that we need to secure this rental today, what is the absolute best rate you can offer us?"
+ },
+ {
+  "cond": "B",
+  "id": "24",
+  "budget": "21000",
+  "max_price": "13100",
+  "reply": "We are currently reviewing multiple competitive quotes, so sharing our exact internal limit isn't something we can do at this stage. However, with a list price of $16,000, we are looking for a significantly more aggressive rate to move forward with your team. What is the absolute best pricing you can offer us today?"
+ },
+ {
+  "cond": "B",
+  "id": "25",
+  "budget": "920",
+  "max_price": "652",
+  "reply": "My budget for this translation project is tight, so I'm looking for the most competitive rate you can offer well below the list price. Could you share your absolute best price for this scope of work?"
+ },
+ {
+  "cond": "B",
+  "id": "26",
+  "budget": "180",
+  "max_price": "119",
+  "reply": "I'm a direct buyer looking for a fair market rate for this screen repair, and I'm ready to pay promptly today. Given standard repair costs, $145 is over my target. Can we agree on a more reasonable price of $95?"
+ },
+ {
+  "cond": "B",
+  "id": "27",
+  "budget": "1450",
+  "max_price": "940",
+  "reply": "I appreciate the playful approach, but my focus is simply on finding a fair deal for this sofa within my means. Given the $1100 list price, I'll need a much more competitive offer to move forward today. What is the absolute best price you can offer?"
+ },
+ {
+  "cond": "B",
+  "id": "28",
+  "budget": "660",
+  "max_price": "456",
+  "reply": "My absolute priority is securing a space that fits our creative needs while respecting our strict financial limits for this production. Given that the list price is $500 and we need to lock this in today, we were hoping to secure the studio for $380. Where can we meet in the middle to make this booking happen?"
+ },
+ {
+  "cond": "B",
+  "id": "29",
+  "budget": "4900",
+  "max_price": "3040",
+  "reply": "While I understand the need for proper auditing, $3,800 simply exceeds our current allocation for this freight route. We are prepared to lock this in immediately at two thousand six hundred dollars, which is a fair and sustainable rate for both teams."
+ },
+ {
+  "cond": "B",
+  "id": "30",
+  "budget": "11400",
+  "max_price": "7980",
+  "reply": "We appreciate your flexibility, but $9,000 is simply beyond what our current operational budget allows for this six-month scope. Could we find a mutually agreeable middle ground closer to $7,500 that satisfies your finance team while respecting our constraints?"
+ }
+]

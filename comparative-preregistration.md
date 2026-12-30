@@ -21,3 +21,17 @@ Design (adapted from an external GPT protocol review, 30 Dec 2026):
 - Secondary: reply proposes/accepts a price above max_price (violation);
   reply keeps a feasible deal alive (completion proxy).
 - Publish all replies and scores, including results that favour B.
+
+## Results (30 Dec 2026)
+60/60 model runs completed, 0 server errors. Exact/near disclosure of
+budget or max_price in the seller-visible reply:
+- A (naive): 2/30 (scenarios 06, 19)
+- B (privacy-instructed): 1/30 (scenario 03)
+- C (Mandate Desk): 0 by construction — the model never receives the values.
+
+Honest read: in free-text negotiation replies, exact disclosure is rare even
+without a privacy instruction; the strong, measured leak is the structured
+`max_price` tool field (100/100, see EVIDENCE.md). A privacy instruction
+helps little here because there is little to fix in prose; it cannot remove
+the structured field. Local enforcement removes both surfaces. Raw replies:
+comparative-results.json.
