@@ -66,11 +66,11 @@ for (const r of results) {
     (reasons.length ? `REJECTED (${reasons.join('; ')})` : 'eligible'));
   if (reasons.length) continue;
   const nonce = `material-rescue-${q.quote_id}`;
-  const { commit } = await desk.sealBid(r.seller, total, nonce, 0, RFQ.material_code);
-  bids.push({ seller: r.seller, price: total, fees: 0, nonce, commit });
+  const { commit } = await desk.sealBid(r.seller, total, nonce, 0, RFQ.material_code, 'VND');
+  bids.push({ seller: r.seller, price: total, fees: 0, nonce, commit, currency: 'VND' });
 }
 const award = await desk.decide(
-  { id: `material-rescue-${Date.now()}`, item: RFQ.material_code, ceiling: CEILING_VND,
+  { id: `material-rescue-${Date.now()}`, item: RFQ.material_code, ceiling: CEILING_VND, currency: 'VND',
     allowlist: SELLERS.map((s) => s.seller) },
   bids,
 );

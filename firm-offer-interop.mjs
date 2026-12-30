@@ -65,11 +65,11 @@ for (const o of offers) {
   if (o.kind !== 'offer' || !o.signatureValid || s.shop !== o.origin) continue;
   const price = s.price.amount_minor / 100;
   const nonce = `firm-offer-${o.ref}`;
-  const { commit } = await desk.sealBid(o.seller, price, nonce, 0, ITEM_ID);
-  bids.push({ seller: o.seller, price, fees: 0, nonce, commit });
+  const { commit } = await desk.sealBid(o.seller, price, nonce, 0, ITEM_ID, 'EUR');
+  bids.push({ seller: o.seller, price, fees: 0, nonce, commit, currency: 'EUR' });
 }
 const award = await desk.decide(
-  { id: `firm-offer-${ITEM_ID}-${Date.now()}`, item: ITEM_ID, ceiling: CEILING_EUR,
+  { id: `firm-offer-${ITEM_ID}-${Date.now()}`, item: ITEM_ID, ceiling: CEILING_EUR, currency: 'EUR',
     allowlist: SHOPS.map((s) => s.seller) },
   bids,
 );
