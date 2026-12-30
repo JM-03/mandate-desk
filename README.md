@@ -1,8 +1,23 @@
 # Mandate Desk
 
-**Your agent negotiates. Your ceiling stays private.**
+**Get competing offers without revealing what you're willing to pay.**
 
-Live: https://jm-03.github.io/mandate-desk/
+Mandate Desk is a browser-based procurement desk for the open agentic web.
+It collects offers from independent websites, checks them against private
+purchasing requirements, and produces a reviewable decision before human
+approval. The spending limit never leaves your browser.
+
+Live: https://jm-03.github.io/mandate-desk/ ·
+[Evidence](EVIDENCE.md) · [Adopt the library](ADOPTION.md) ·
+[Safety model](SAFETY.md)
+
+| Evidence | Result |
+|---|---|
+| Naive-agent ceiling disclosures | **100/100** completed runs |
+| Adversarial trap pack | **67/67** |
+| Consented external interops | **4** |
+| Inbound README references | **3** |
+| Independent adopters | **0** (trial running) |
 
 ## The problem, measured
 Shopping agents are handed your budget and a tool schema with `max_price`.
