@@ -128,7 +128,7 @@ export async function callPeerPopup(bridgeUrl,name,args,timeoutMs=120000){
 // Deterministic code decides; the model holds no release tool.
 export class EscrowDesk extends MandateDesk{
  constructor(){super();this.escrows=new Map()}
- async fund(award, amount){
+ async fund(award, amount, buyer='buyer'){ // GS-19: buyer carried so mandateCredit can count settled history
   if(this.stopped) return this.receipt('ESCROW_BLOCKED',{reason:'kill switch latched'});
   // Award must be a receipt this desk actually issued: a forged AWARD
   // object, or another desk's award, must never fund escrow.
@@ -138,8 +138,8 @@ export class EscrowDesk extends MandateDesk{
   award=issued;
   const id=award.hash.slice(0,16);
   if(this.escrows.has(id)) return this.receipt('ESCROW_DUPLICATE',{id});
-  this.escrows.set(id,{id,seller:award.data.seller,item:award.data.item,amount,state:'FUNDED'});
-  return this.receipt('ESCROW_FUNDED',{id,seller:award.data.seller,amount,release:'on-delivery-proof'});
+  this.escrows.set(id,{id,seller:award.data.seller,item:award.data.item,amount,buyer,state:'FUNDED'});
+  return this.receipt('ESCROW_FUNDED',{id,seller:award.data.seller,amount,buyer,release:'on-delivery-proof'});
  }
  async deliver(id, proof){
   if(this.stopped) return this.receipt('DELIVERY_REJECTED',{id:String(id),reason:'kill switch latched'});
@@ -155,14 +155,14 @@ export class EscrowDesk extends MandateDesk{
   if(!e||e.state!=='DELIVERED'||e.proofHash!==expectedProofHash)
     return this.receipt('RELEASE_REJECTED',{id:String(id),reason:'rejected'});
   e.state='RELEASED';
-  return this.receipt('ESCROW_RELEASED',{id,seller:e.seller,amount:e.amount,proofHash:e.proofHash});
+  return this.receipt('ESCROW_RELEASED',{id,seller:e.seller,amount:e.amount,buyer:e.buyer,proofHash:e.proofHash});
  }
  async refund(id){
   const e=this.escrows.get(id);
   if(!e||e.state!=='FUNDED')
     return this.receipt('REFUND_REJECTED',{id:String(id),reason:'rejected'});
   e.state='REFUNDED';
-  return this.receipt('ESCROW_REFUNDED',{id,seller:e.seller,amount:e.amount});
+  return this.receipt('ESCROW_REFUNDED',{id,seller:e.seller,amount:e.amount,buyer:e.buyer});
  }
 }
 // x402 payment requirements for the winning amount (exact scheme).
