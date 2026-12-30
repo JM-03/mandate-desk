@@ -322,3 +322,13 @@ adoption; library adoption is still 0.
 ## Mendby / Accord trap-pack exchange (30 Dec 2026)
 
 Read-not-run analysis published on works-on-my-box/mendby#1 (comment 8194543014) against main 87f4297: 13 written predictions — order-swap held by reading (about misfit), credential-expiry-before-finish refused, duplicate ids rejected, unknown hours fail closed; design limits: private limit narrowed to chosen price, self-written statement day, earliest-finish rank; fault predictions: second-visit finish day not covered by access answers, same-day past slot still candidate, verifyReceipt hash/choice separate, sub-cent prices accepted, stale deadline stops constraining. Corrections invited. Interop vs sample contractors still offered, ceiling never sent. Reciprocal peer, not adoption.
+
+## Official checker note (30 Dec 2026)
+Command: `node conformance/check_site.mjs https://jm-03.github.io/mandate-desk/ --scripted-only`
+Result from our runner: FAIL S1 site.url — the checker's address guard
+refused to request the manifest because, from this runner, jm-03.github.io
+resolves to 198.18.244.160 (benchmarking range, our egress proxy's synthetic
+DNS), which the guard treats as the runner's own network. The same FAIL
+occurs for other github.io entrants from this runner. The manifest itself is
+live: HTTP 200 with CORS `*`. We do not claim an external checker PASS until
+one is recorded from a normal network; our own conformance check is 13/13.
