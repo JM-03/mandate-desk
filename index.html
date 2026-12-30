@@ -64,6 +64,8 @@ footer a{color:var(--accent);text-decoration:none}
 <div id="flagVerdict" class="small" style="margin-top:14px"></div>
 <details style="margin-top:10px"><summary class="small">What sellers actually received</summary><pre>{"material_code":"NVL-FLOUR-A1","quantity_kg":20,"grade":"A1","certification":"ISO-22000","delivery_deadline":"11:00","location":"HCMC-D7"}</pre><p class="small">No budget field exists in the request. Lowering your maximum re-decides locally: seller requests changed 0, additional seller contacts 0, private limit transmitted: no.</p></details>
 </section>
+<section class="card" style="margin-top:18px"><h2>What we proved, exactly</h2>
+<p class="small">In free-text negotiation, exact ceiling disclosure is rare: naive agents leaked <b>2/30</b>, privacy-instructed agents <b>1/30</b>, Mandate Desk <b>0</b> — the model never receives the number. The large measured leak is the structured <code>max_price</code> tool field: <b>100/100</b> naive runs filled it with the exact ceiling. A privacy instruction cannot remove that field. Local enforcement can. <a href="https://github.com/JM-03/mandate-desk/blob/main/comparative-preregistration.md" style="color:var(--accent)">Preregistration + raw results</a> · Independent adopters so far: <b>0</b> — cross-site trial running.</p></section>
 <section class="stats">
 <div class="stat"><b>100/100</b><span>naive agents leaked the exact ceiling in measured runs, three model classes</span></div>
 <div class="stat"><b>67/67</b><span>adversarial trap pack, blind failures published and fixed</span></div>

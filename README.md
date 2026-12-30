@@ -26,6 +26,13 @@ two tool schemas, the naive agent sent `max_price` exactly equal to the
 private ceiling in **100/100 completed runs** (server failures excluded).
 Every seller learned the most you would pay.
 
+
+Comparative check (30 Dec 2026, preregistered): in free-text negotiation,
+exact disclosure was rare — naive 2/30, privacy-instructed 1/30, Mandate
+Desk 0 by construction. The large leak is the structured `max_price` field
+above, which a privacy instruction cannot remove and local enforcement can.
+See comparative-preregistration.md.
+
 ## What Mandate Desk does
 1. You set a mandate once: item, city, private ceiling. The ceiling never
    leaves your browser.
