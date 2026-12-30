@@ -17,7 +17,7 @@ Live: https://jm-03.github.io/mandate-desk/ ·
 | Adversarial trap pack | **67/67** |
 | Consented external interops | **4** |
 | Inbound README references | **3** |
-| Independent adopters | **0** (trial running) |
+| Independent adopters | **0** — ShambaLink independently evaluated the guard 30 Dec (agreed 8/8 after their completeness/freshness checks; five return cases fixed, guard test 15/15), evaluation not adoption; trial running |
 
 ## The problem, measured
 Shopping agents are handed your budget and a tool schema with `max_price`.
