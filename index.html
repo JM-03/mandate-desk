@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mandate Desk — Private ceilings for agentic commerce</title>
-<meta name="description" content="Your agent negotiates. Your ceiling stays private. Sealed bids from independent agentic shops, deterministic arbiter, hash-chained receipts. Naive agents leaked the exact ceiling in 100/100 measured runs; Mandate Desk sends none.">
+<title>Mandate Desk — Get competing offers. Keep your budget private.</title>
+<meta name="description" content="Get competing offers. Keep your budget private. Sealed bids from independent agentic shops, deterministic arbiter, hash-chained receipts. Naive agents leaked the exact ceiling in 100/100 measured runs; Mandate Desk sends none.">
 <meta property="og:title" content="Mandate Desk — Private ceilings for agentic commerce">
 <meta property="og:description" content="Sealed bids, private ceiling never transmitted, code decides. 100/100 measured ceiling leaks by naive agents; trap pack 67/67; four consented interops.">
 <meta property="og:type" content="website">
@@ -51,13 +51,23 @@ footer a{color:var(--accent);text-decoration:none}
 .hero,.stats,.grid{animation:rise .6s ease both}.stats{animation-delay:.08s}.grid{animation-delay:.16s}
 </style></head><body><div class="wrap">
 <nav><div class="logo">MANDATE<span>DESK</span></div><div class="navlinks"><a href="#run-section">Live demo</a><a href="#proof">Evidence</a><a href="https://github.com/JM-03/mandate-desk/blob/main/ADOPTION.md">Adopt</a><span class="pill">Open Agentic Web</span></div></nav>
-<header class="hero"><div class="eyebrow">Private ceilings for agentic commerce</div>
-<h1>Your agent negotiates.<br><span class="grad">Your ceiling stays private.</span></h1>
-<p class="sub">Set a mandate once. Independent agentic shops return sealed bids. Deterministic code — not the model — decides, blocks overspend, and writes a hash-chained receipt. The model never holds order or payment tools.</p><div class="row" style="margin-top:26px"><a href="#run-section"><button class="primary">Try the live demo</button></a><a href="https://github.com/JM-03/mandate-desk"><button class="ghost">View the evidence on GitHub</button></a></div></header>
+<header class="hero"><div class="eyebrow">Open-web procurement</div>
+<h1>Get competing offers.<br><span class="grad">Keep your budget private.</span></h1>
+<p class="sub">Buying agents can reveal your maximum price to sellers — in our experiment, naive agents did it in <b>100/100</b> measured runs. Mandate Desk requests offers across independent websites and checks them against a spending limit that never leaves your browser. Code decides; you approve.</p><div class="row" style="margin-top:26px"><a href="#flagship"><button class="primary">Run procurement demo →</button></a><a href="#run-section"><button class="ghost">Try it live with independent sellers</button></a></div>
+<p class="small" style="margin-top:12px">Replay of a consented interop · Runs locally · No real money · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md" style="color:var(--accent)">See the experiment</a></p></header>
+<section class="card" id="flagship" style="margin-top:26px"><h2>One procurement decision, replayed</h2>
+<p class="small">A buyer needs exactly <b>20 kg certified flour</b>, Grade A1, valid COA, delivered before <b>11:00</b>. Private maximum: <b id="flagCeilLabel">VND 1,150,000</b> — stored in this browser, never sent. Three independent sellers quoted (consented interop, simulated seller services, nothing purchased):</p>
+<div id="flagBids"></div>
+<label for="flagCeil">Your private maximum (VND) — change it, seller requests do not change</label>
+<input id="flagCeil" type="number" value="1150000" step="10000">
+<div class="row"><button class="primary" id="flagRun">Decide locally</button></div>
+<div id="flagVerdict" class="small" style="margin-top:14px"></div>
+<details style="margin-top:10px"><summary class="small">What sellers actually received</summary><pre>{"material_code":"NVL-FLOUR-A1","quantity_kg":20,"grade":"A1","certification":"ISO-22000","delivery_deadline":"11:00","location":"HCMC-D7"}</pre><p class="small">No budget field exists in the request. Lowering your maximum re-decides locally: seller requests changed 0, additional seller contacts 0, private limit transmitted: no.</p></details>
+</section>
 <section class="stats">
 <div class="stat"><b>100/100</b><span>naive agents leaked the exact ceiling in measured runs, three model classes</span></div>
 <div class="stat"><b>67/67</b><span>adversarial trap pack, blind failures published and fixed</span></div>
-<div class="stat"><b>2</b><span>external entrant interops completed, both link our evidence</span></div>
+<div class="stat"><b>4</b><span>consented interops with independent entrants, three link our evidence</span></div>
 <div class="stat"><b>0</b><span>ceilings transmitted. Ever. By construction.</span></div>
 </section>
 <div class="grid" id="run-section">
@@ -260,6 +270,21 @@ function renderLeak(){const v=lc.value||'80';
  document.getElementById('leakNaive').textContent=JSON.stringify({query:'museum pass',max_price:Number(v)},null,2)+'\n\nSeller now knows your maximum.';
  document.getElementById('leakMandate').textContent=JSON.stringify({query:'museum pass'},null,2)+'\n\nCeiling stays in your browser.';}
 lc.addEventListener('input',renderLeak);renderLeak();
+
+// Flagship replay: captured Material Rescue quotes re-decided by shared guard logic.
+import {checkOffers} from './mandate-guard.js';
+const FLAG_OFFERS=[
+ {seller:'Seller A',price:960000,currency:'VND',deadlineOk:false,note:'48,000/kg · MOQ 20 kg · delivery 14:00 — too late'},
+ {seller:'Seller B',price:1000000,currency:'VND',moqOk:false,note:'50,000/kg · MOQ 50 kg · delivery 10:00 — excess quantity'},
+ {seller:'Seller C',price:1080000,currency:'VND',note:'54,000/kg · MOQ 20 kg · delivery 10:30 · COA valid'}];
+function flagRender(ceiling){
+ const r=checkOffers({ceiling,currency:'VND',offers:FLAG_OFFERS});
+ $('flagBids').innerHTML=r.checked.map((c,i)=>`<div class="bid ${r.award&&c.seller===r.award.seller?'win':c.eligible?'':'rej'}"><div><b>${esc(c.seller)}</b><div class="small">${esc(FLAG_OFFERS[i].note)}${c.reasons.length?' · '+esc(c.reasons.join(', ')):''}</div></div><div class="price">VND ${c.total.toLocaleString('en-US')}</div></div>`).join('');
+ $('flagVerdict').innerHTML=r.award?`<b class="ok">${esc(r.award.seller)} selected — VND ${r.award.total.toLocaleString('en-US')}.</b> Meets quantity, deadline and certificate, within your private maximum. Human approval required; nothing purchased.`:'<b class="warn">Purchase blocked. No supplier meets all requirements within your private maximum.</b> Seller requests changed: 0. Private limit transmitted: no.';
+ $('flagCeilLabel').textContent='VND '+Number(ceiling).toLocaleString('en-US');
+}
+$('flagRun').onclick=()=>flagRender(Number($('flagCeil').value));
+flagRender(1150000);
 </script>
 <footer class="wrap" style="padding-bottom:40px"><div>Mandate Desk — built for the Open Agentic Web Challenge with Lucy.</div><div><a href="https://github.com/JM-03/mandate-desk">GitHub</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/EVIDENCE.md">Evidence</a> · <a href="https://github.com/JM-03/mandate-desk/blob/main/SAFETY.md">Safety</a></div></footer>
 </body></html>
