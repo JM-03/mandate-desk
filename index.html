@@ -280,9 +280,9 @@ lc.addEventListener('input',renderLeak);renderLeak();
 import {checkOffers} from './mandate-guard.js';
 const $f=id=>document.getElementById(id);const escf=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FLAG_OFFERS=[
- {seller:'Seller A',price:960000,currency:'VND',deadlineOk:false,note:'48,000/kg · MOQ 20 kg · delivery 14:00 — too late'},
- {seller:'Seller B',price:1000000,currency:'VND',moqOk:false,note:'50,000/kg · MOQ 50 kg · delivery 10:00 — excess quantity'},
- {seller:'Seller C',price:1080000,currency:'VND',note:'54,000/kg · MOQ 20 kg · delivery 10:30 · COA valid'}];
+ {seller:'Seller A',price:960000,currency:'VND',deadlineOk:false,complete:true,fresh:true,moqOk:true,note:'48,000/kg · MOQ 20 kg · delivery 14:00 — too late'},
+ {seller:'Seller B',price:1000000,currency:'VND',moqOk:false,deadlineOk:true,complete:true,fresh:true,note:'50,000/kg · MOQ 50 kg · delivery 10:00 — excess quantity'},
+ {seller:'Seller C',price:1080000,currency:'VND',deadlineOk:true,complete:true,fresh:true,moqOk:true,note:'54,000/kg · MOQ 20 kg · delivery 10:30 · COA valid'}];
 function flagRender(ceiling){
  const r=checkOffers({ceiling,currency:'VND',offers:FLAG_OFFERS});
  $f('flagBids').innerHTML=r.checked.map((c,i)=>`<div class="bid ${r.award&&c.seller===r.award.seller?'win':c.eligible?'':'rej'}"><div><b>${escf(c.seller)}</b><div class="small">${escf(FLAG_OFFERS[i].note)}${c.reasons.length?' · '+escf(c.reasons.join(', ')):''}</div></div><div class="price">VND ${c.total.toLocaleString('en-US')}</div></div>`).join('');

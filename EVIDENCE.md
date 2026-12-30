@@ -332,3 +332,15 @@ DNS), which the guard treats as the runner's own network. The same FAIL
 occurs for other github.io entrants from this runner. The manifest itself is
 live: HTTP 200 with CORS `*`. We do not claim an external checker PASS until
 one is recorded from a normal network; our own conformance check is 13/13.
+
+## ShambaLink independent guard evaluation (30 Dec 2026)
+Eugene Mutembei ran mandate-guard.js at 9b23227 unchanged on eight dealer
+cases: our ten cases pass; alone it differed from their ranking in 6/8;
+after dropping incomplete/stale quotes first it agreed 8/8. They keep their
+own ranking (evaluation, not adoption — adopters still 0) and returned five
+cases: incomplete cheapest wins, stale quote wins, missing deadlineOk
+passes, missing currency counts as USD, tie depends on list order. All five
+fixed same day: guard now requires explicit currency, deadlineOk, complete
+and fresh flags, and breaks ties deterministically by seller name
+(guard-test.mjs, 15/15). Their table: CodeWithEugene/ShambaLink
+docs/measurements.md.
