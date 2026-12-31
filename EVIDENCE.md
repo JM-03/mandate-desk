@@ -344,3 +344,12 @@ fixed same day: guard now requires explicit currency, deadlineOk, complete
 and fresh flags, and breaks ties deterministically by seller name
 (guard-test.mjs, 15/15). Their table: CodeWithEugene/ShambaLink
 docs/measurements.md.
+
+Update 31 Dec 2026: Eugene re-ran mandate-guard.js at 8f06b5a unchanged —
+our 15 cases pass, and with complete and fresh passed in from their
+quotes it now has the same outcome as their ranking in all eight cases
+without their filter (before the fix: two of eight). Noted difference:
+with no budget saved the guard still throws, where theirs returns none,
+so a caller should handle that. Their updated table:
+CodeWithEugene/ShambaLink docs/measurements.md. Still evaluation, not
+adoption; adopters 0.

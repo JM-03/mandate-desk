@@ -17,7 +17,7 @@ Live: https://jm-03.github.io/mandate-desk/ ·
 | Adversarial trap pack | **67/67** |
 | Consented external interops | **4** |
 | Inbound README references | **3** |
-| Independent adopters | **0** — ShambaLink independently evaluated the guard 30 Dec (agreed 8/8 after their completeness/freshness checks; five return cases fixed, guard test 15/15), evaluation not adoption; trial running |
+| Independent adopters | **0** — ShambaLink independently evaluated the guard 30–31 Dec (re-ran it unchanged at 8f06b5a: 15/15 cases pass, agrees with their ranking 8/8 with completeness/freshness passed in), evaluation not adoption |
 
 ## The problem, measured
 Shopping agents are handed your budget and a tool schema with `max_price`.
@@ -63,7 +63,15 @@ entrant, ShambaLink, accepted a reciprocal trap-pack exchange: 14 cases
 against their quote-ranking and group-order code, 8 baseline traps held,
 findings published in the challenge discussion (forgeable neighbour
 "yes", late-plan acceptance, duplicate-tag share understatement, budget
-bracketing in the model-safe view); their return cases are pending.
+bracketing in the model-safe view). Their return cases arrived 30 Dec:
+they ran `mandate-guard.js` unchanged on eight dealer cases, it differed
+from their ranking in 6/8, and the five cases they returned were fixed
+the same day (guard now requires explicit currency, deadline, complete
+and fresh flags; deterministic tie-break; guard test 15/15). On 31 Dec
+they re-ran the fixed guard at 8f06b5a: 15/15 pass, and with complete
+and fresh passed in from their quotes it agrees with their ranking in
+all eight cases without their filter. Evaluation, not adoption — they
+keep their own ranking, and adopters are still 0.
 On 24 Dec a fourth entrant, Guild Street, consented to a sealed-bid test
 against its real freelancer site (jp $2,448 under a private $2,600 ceiling
 that was never sent, nothing booked) and a reciprocal trap-pack exchange:
