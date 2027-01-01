@@ -353,3 +353,12 @@ with no budget saved the guard still throws, where theirs returns none,
 so a caller should handle that. Their updated table:
 CodeWithEugene/ShambaLink docs/measurements.md. Still evaluation, not
 adoption; adopters 0.
+
+## Mendby sealed-bid interop (2 Jan 2027)
+Consented round against Mendby's three sample contractors, same city order
+(plaster repair + paint, Brooklyn, correct by 2027-01-20), private ceiling
+never sent (bodies carried only trade/borough/correctBy/order), nothing
+booked, held or paid. Signed offers verified: Larkspur $290, Tamarack $219,
+Thriftwell $207. Award: Sample Thriftwell Repairs $207, human-required,
+receipt chain valid. Sample contractors, reciprocal peer run — evaluation,
+not adoption. Adopters still 0.
